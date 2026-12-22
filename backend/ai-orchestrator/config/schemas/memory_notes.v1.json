@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "memory_notes.v1.json",
+  "title": "Conversation notes written by the memory model (memory spec section 5)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "generalRequirements",
+    "topics"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "generalRequirements": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "topics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "status",
+          "done",
+          "current",
+          "pending"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "IN_PROGRESS",
+              "DONE",
+              "INCOMPLETE",
+              "AWAITING_CONFIRMATION"
+            ]
+          },
+          "done": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "text",
+                "evidence"
+              ],
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "evidence": {
+                  "enum": [
+                    "ACTION_RESULT",
+                    "ANSWER"
+                  ]
+                }
+              }
+            }
+          },
+          "current": {
+            "type": "string"
+          },
+          "pending": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "removals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "text",
+          "reason"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "requirement",
+              "topic",
+              "done"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

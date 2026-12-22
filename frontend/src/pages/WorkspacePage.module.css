@@ -1,0 +1,708 @@
+.page {
+  container: workspace / inline-size;
+  min-height: 100vh;
+  padding: 18px 28px 48px;
+  background-color: #f7f8fc;
+}
+
+.header {
+  padding-bottom: 18px;
+  border-bottom: 1px solid #e7e9f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.headerContent {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  width: 100%;
+}
+
+.headerContent > div {
+  min-width: 0;
+}
+
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.headerContent :global(.ant-btn) {
+  flex: 0 0 auto;
+  height: 36px;
+  border-radius: 9px;
+  color: #635bff;
+  border-color: #ddd8ff;
+  background-color: #f6f4ff;
+  font-weight: 700;
+}
+
+.headerContent :global(.ant-btn:hover) {
+  color: #5148f0 !important;
+  border-color: #b9b5ff !important;
+  background-color: #efedff !important;
+}
+
+.header h1 {
+  margin: 0;
+  color: #111827;
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: 800;
+}
+
+.header h1,
+.header p {
+  overflow-wrap: anywhere;
+}
+
+.header p {
+  margin: 7px 0 0;
+  color: #73788b;
+  font-size: 14px;
+}
+
+.emptyWorkspace {
+  min-height: calc(100vh - 96px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+}
+
+.emptyWorkspace h1 {
+  margin: 0;
+  color: #111827;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.emptyWorkspace p {
+  margin: 10px 0 22px;
+  color: #73788b;
+  font-size: 15px;
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.statCard {
+  min-height: 72px;
+  border: 1px solid #e4e7ef;
+  border-radius: 8px;
+  background-color: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 16px 20px;
+}
+
+.statIcon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex: 0 0 auto;
+}
+
+.purple {
+  color: #635bff;
+  background-color: #eeedff;
+}
+
+.green {
+  color: #28ad72;
+  background-color: #e6f7ef;
+}
+
+.violet {
+  color: #8b5cf6;
+  background-color: #f1eaff;
+}
+
+.orange {
+  color: #f59e0b;
+  background-color: #fff4df;
+}
+
+.statCard strong {
+  display: block;
+  color: #111827;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.statCard p {
+  margin: 5px 0 0;
+  color: #74798d;
+  font-size: 12px;
+}
+
+.projectGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.projectCard {
+  box-sizing: border-box;
+  min-height: 296px;
+  border: 1px solid #e2e5ed;
+  border-top: 3px solid #6366f1;
+  border-radius: 10px;
+  background-color: #ffffff;
+  box-shadow: 0 2px 7px rgba(15, 23, 42, 0.08);
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+}
+
+.cardHeader,
+.cardTitle,
+.metaRow,
+.footerRow,
+.avatarGroup {
+  display: flex;
+  align-items: center;
+}
+
+.cardHeader {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cardHeaderActions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.settingsButton {
+  width: 30px;
+  height: 30px;
+  border: 1px solid #e3e5ed;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #7b8194;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 150ms ease, color 150ms ease,
+    background-color 150ms ease;
+}
+
+.settingsButton:hover {
+  border-color: #b9b5ff;
+  background-color: #f8f7ff;
+  color: #635bff;
+}
+
+.cardTitle {
+  min-width: 0;
+  gap: 12px;
+}
+
+.cardTitle span {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cardTitle h2 {
+  margin: 0;
+  overflow: hidden;
+  color: #111827;
+  font-size: 16px;
+  line-height: 1.3;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.statusDot {
+  flex: 0 0 auto;
+  border-radius: 999px;
+  padding: 6px 12px;
+  background-color: #ddf7ea;
+  color: #2bad73;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.statusDot::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 999px;
+  background-color: currentColor;
+  vertical-align: 1px;
+}
+
+.description {
+  min-height: 44px;
+  max-height: 44px;
+  margin: 18px 0 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  color: #73788b;
+  font-size: 14px;
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.progressBlock {
+  margin-top: 16px;
+}
+
+.progressBlock div:first-child {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  color: #74798d;
+  font-size: 12px;
+}
+
+.progressBlock strong {
+  color: #635bff;
+  font-size: 12px;
+}
+
+.progressTrack {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background-color: #eceef2;
+}
+
+.progressTrack span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.metaRow {
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 16px;
+  color: #697085;
+  font-size: 12px;
+}
+
+.metaRow span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.footerRow {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid #edf0f5;
+}
+
+.footerRow :global(.ant-btn) {
+  flex: 0 0 auto;
+}
+
+.avatarGroup span {
+  width: 24px;
+  height: 24px;
+  margin-left: -5px;
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.avatarGroup span:first-child {
+  margin-left: 0;
+}
+
+.avatarGroup small {
+  margin-left: 8px;
+  color: #74798d;
+  font-size: 12px;
+}
+
+.openButton {
+  height: 32px;
+  border-radius: 8px;
+  background-color: #f0edff;
+  color: #635bff;
+  font-weight: 700;
+}
+
+.addTaskButton {
+  height: 32px;
+  margin-left: auto;
+  border-radius: 8px;
+  color: #2bad73;
+  font-weight: 700;
+}
+
+.addTaskButton:hover {
+  background-color: #e6f7ef !important;
+  color: #239763 !important;
+}
+
+.openButton:hover {
+  background-color: #e8e5ff !important;
+  color: #5148f2 !important;
+}
+
+.createCard {
+  box-sizing: border-box;
+  height: 296px;
+  border: 1px solid #e2e5ed;
+  border-radius: 10px;
+  background-color: #ffffff;
+  box-shadow: 0 2px 7px rgba(15, 23, 42, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 20px;
+  color: #111827;
+  cursor: pointer;
+}
+
+.createCard span {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background-color: #e6f7ef;
+  color: #2bad73;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.createCard strong {
+  font-size: 16px;
+}
+
+.createCard:hover {
+  border-color: #cbd5e1;
+  transform: translateY(-1px);
+}
+
+.workspaceDialog :global(.ant-modal-content) {
+  padding: 0;
+  border: 1px solid #ececf4;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 22px 58px rgba(20, 20, 26, 0.24);
+}
+
+.workspaceDialog :global(.ant-modal-header) {
+  margin: 0;
+  padding: 22px 26px 20px;
+  border-bottom: 1px solid #eceef4;
+  background: linear-gradient(135deg, #ffffff 0%, #fbfaff 100%);
+}
+
+.workspaceDialog :global(.ant-modal-body) {
+  padding: 24px 26px 8px;
+}
+
+.workspaceDialog :global(.ant-modal-footer) {
+  margin: 0;
+  padding: 16px 26px 24px;
+  border-top: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.workspaceDialog :global(.ant-modal-close) {
+  top: 20px;
+  right: 22px;
+  color: #74798d;
+}
+
+.workspaceDialog :global(.ant-btn) {
+  height: 40px;
+  border-radius: 9px;
+  padding: 0 18px;
+  font-weight: 700;
+}
+
+.workspaceDialog :global(.ant-btn-primary) {
+  border-color: #635bff;
+  background-color: #635bff;
+  box-shadow: 0 8px 16px rgba(99, 91, 255, 0.18);
+}
+
+.workspaceDialog :global(.ant-btn-primary:hover) {
+  border-color: #5148f0 !important;
+  background-color: #5148f0 !important;
+}
+
+.workspaceDialogTitle {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding-right: 26px;
+}
+
+.workspaceDialogTitle > span {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  box-shadow: 0 8px 18px rgba(99, 91, 255, 0.12);
+}
+
+.workspaceDialogTitle > div {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.workspaceDialogTitle strong {
+  color: #111827;
+  font-size: 19px;
+  line-height: 1.2;
+}
+
+.workspaceDialogTitle small {
+  color: #74798d;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.workspaceDialogForm :global(.ant-form-item) {
+  margin-bottom: 18px;
+}
+
+.workspaceDialogForm :global(.ant-form-item-label > label) {
+  height: auto;
+  color: #74798d;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.05px;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.workspaceDialogForm :global(.ant-form-item-label > label::after) {
+  display: none;
+}
+
+.workspaceDialogForm :global(.ant-input) {
+  border-color: #dddfe7;
+  border-radius: 10px;
+  background-color: #f5f5f8;
+  color: #111827;
+  font-size: 15px;
+  box-shadow: inset 0 1px 2px rgba(20, 20, 28, 0.03);
+}
+
+.workspaceDialogForm :global(.ant-input:not(textarea)) {
+  height: 44px;
+}
+
+.workspaceDialogForm :global(textarea.ant-input) {
+  min-height: 104px;
+  padding: 12px 14px;
+  line-height: 1.5;
+  resize: none;
+}
+
+.workspaceDialogForm :global(.ant-input:hover) {
+  border-color: #aaa5ff;
+}
+
+.workspaceDialogForm :global(.ant-input:focus),
+.workspaceDialogForm :global(.ant-input-focused) {
+  border-color: #635bff;
+  box-shadow: 0 0 0 3px rgba(99, 91, 255, 0.1);
+}
+
+.dangerZone {
+  margin-top: 8px;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fff7f7 0%, #fffafa 100%);
+  padding: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.dangerZone strong {
+  color: #991b1b;
+  font-size: 14px;
+}
+
+.dangerZone p {
+  margin: 4px 0 0;
+  color: #7f1d1d;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.dangerZone :global(.ant-btn) {
+  flex: 0 0 auto;
+  border-radius: 8px;
+  font-weight: 700;
+  background-color: #ffffff;
+}
+
+/* The workspace content can be much narrower than the window beside the navigation. */
+@container workspace (max-width: 900px) {
+  .projectGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container workspace (max-width: 620px) {
+  .statsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container workspace (max-width: 520px) {
+  .projectGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .headerContent {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .headerActions {
+    margin-left: 0;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  .header h1 {
+    font-size: 21px;
+  }
+
+  .statsGrid,
+  .projectGrid {
+    gap: 10px;
+  }
+
+  .statCard {
+    min-height: 68px;
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .statCard strong {
+    font-size: 19px;
+  }
+
+  .projectCard {
+    min-height: 0;
+    padding: 14px;
+  }
+
+  .cardHeader {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .cardTitle {
+    flex: 1 1 135px;
+  }
+
+  .cardTitle h2 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .cardHeaderActions {
+    margin-inline-start: auto;
+  }
+
+  .footerRow {
+    margin-top: 12px;
+  }
+
+  .createCard {
+    height: auto;
+    min-height: 76px;
+    padding: 14px;
+  }
+}
+
+@container workspace (max-width: 270px) {
+  .statCard {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 720px) {
+  .page {
+    padding: 12px 12px 32px;
+  }
+
+  .workspaceDialog :global(.ant-modal-header),
+  .workspaceDialog :global(.ant-modal-body),
+  .workspaceDialog :global(.ant-modal-footer) {
+    padding-inline: 16px;
+  }
+
+  .workspaceDialog :global(.ant-modal-footer) {
+    flex-wrap: wrap;
+  }
+
+  .dangerZone {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

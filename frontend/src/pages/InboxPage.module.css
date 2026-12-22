@@ -1,0 +1,305 @@
+.page {
+  min-height: 100vh;
+  padding: 24px;
+  background-color: #f5f6fb;
+}
+
+.panel {
+  width: min(760px, 100%);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 18px;
+}
+
+.titleGroup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bellIcon {
+  color: #5f5cf1;
+  font-size: 18px;
+}
+
+.titleGroup h2 {
+  margin: 0;
+  color: #111827;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.newBadge {
+  border-radius: 999px;
+  background-color: #6461e8;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 9px;
+}
+
+.markReadButton {
+  border: 0;
+  background: transparent;
+  color: #5b54f3;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 6px 0;
+}
+
+.markReadButton:hover {
+  color: #4338ca;
+}
+
+.markReadButton:disabled {
+  color: #a2a5b5;
+  cursor: default;
+}
+
+.listSummary {
+  margin-bottom: 8px;
+  color: #74798d;
+  font-size: 12px;
+}
+
+.notificationList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.notificationCard {
+  width: 100%;
+  min-height: 62px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background-color: #ffffff;
+  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
+  color: inherit;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: 12px 34px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+  font: inherit;
+  text-align: left;
+  padding: 12px 14px;
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.notificationCard.unread {
+  border-color: #cfd3ff;
+  background-color: #f2f3ff;
+}
+
+.notificationCard:hover {
+  border-color: #cfd3ff;
+  box-shadow: 0 5px 16px rgba(62, 61, 139, 0.09);
+  transform: translateY(-1px);
+}
+
+.notificationCard:focus-visible,
+.loadMoreButton:focus-visible,
+.stateCard button:focus-visible,
+.markReadButton:focus-visible {
+  outline: 3px solid rgba(100, 97, 232, 0.24);
+  outline-offset: 2px;
+}
+
+.notificationCard:disabled {
+  cursor: wait;
+}
+
+.dotSlot {
+  display: inline-flex;
+  justify-content: center;
+}
+
+.unreadDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background-color: #6461e8;
+  justify-self: center;
+}
+
+.typeIcon {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.typeMention {
+  background-color: #eef0ff;
+  color: #6264e8;
+}
+
+.typeAssignment {
+  background-color: #e8f8ef;
+  color: #28a768;
+}
+
+.typeState {
+  background-color: #fff4de;
+  color: #ef9b13;
+}
+
+.typeDefault {
+  background-color: #f0f1f5;
+  color: #656a7a;
+}
+
+.message {
+  min-width: 0;
+  color: #202431;
+  font-size: 14px;
+  line-height: 1.45;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.message span {
+  color: #64697b;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.message strong {
+  color: #202431;
+  font-weight: 700;
+}
+
+.unread .message strong {
+  color: #5655ed;
+}
+
+.time {
+  color: #74798d;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.loadingState,
+.stateCard {
+  min-height: 220px;
+  border: 1px solid #e5e7ef;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #74798d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.loadingState {
+  gap: 10px;
+  font-size: 14px;
+}
+
+.spinner {
+  width: 17px;
+  height: 17px;
+  border: 2px solid #dadcf0;
+  border-top-color: #6461e8;
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+.stateCard {
+  flex-direction: column;
+  padding: 32px;
+  text-align: center;
+}
+
+.stateIcon {
+  margin-bottom: 12px;
+  color: #7572e8;
+  font-size: 30px;
+}
+
+.stateCard h3 {
+  margin: 0 0 6px;
+  color: #202431;
+  font-size: 17px;
+}
+
+.stateCard p {
+  max-width: 420px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.stateCard button,
+.loadMoreButton {
+  border: 1px solid #d7d8e5;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #5552dc;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.stateCard button {
+  margin-top: 18px;
+  padding: 8px 16px;
+}
+
+.loadMoreButton {
+  display: block;
+  min-width: 120px;
+  margin: 16px auto 0;
+  padding: 9px 18px;
+}
+
+.stateCard button:hover,
+.loadMoreButton:hover {
+  border-color: #aaa9ed;
+  background: #f7f7ff;
+}
+
+.loadMoreButton:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 720px) {
+  .page {
+    padding: 18px;
+  }
+
+  .header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .notificationCard {
+    grid-template-columns: 10px 32px minmax(0, 1fr);
+    row-gap: 6px;
+  }
+
+  .time {
+    grid-column: 3;
+  }
+}

@@ -1,0 +1,20 @@
+meta {
+  name: Delete Project For Restore
+  type: http
+  seq: 93
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/projects/{{projectId}}
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("project is soft-deleted for restore", function () {
+    expect(res.status).to.equal(200);
+  });
+}

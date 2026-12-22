@@ -1,0 +1,29 @@
+{
+  "periodKey": "2026-10-15",
+  "items": [
+    {
+      "userId": "33333333-3333-4333-8333-333333333333",
+      "used": 132400,
+      "held": 0,
+      "cap": 100000,
+      "capSource": "DEFAULT",
+      "available": -32400
+    },
+    {
+      "userId": "44444444-4444-4444-8444-444444444444",
+      "used": 86400,
+      "held": 0,
+      "cap": 150000,
+      "capSource": "MEMBER",
+      "available": 63600
+    },
+    {
+      "userId": "55555555-5555-4555-8555-555555555555",
+      "used": 67500,
+      "held": 0,
+      "cap": 100000,
+      "capSource": "DEFAULT",
+      "available": 32500
+    }
+  ]
+}

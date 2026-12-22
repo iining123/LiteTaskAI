@@ -1,0 +1,20 @@
+meta {
+  name: Remove Reaction
+  type: http
+  seq: 29
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/comments/{{commentId}}/reactions?emoji=thumbs_up
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("reaction is removed", function () {
+    expect(res.status).to.equal(200);
+  });
+}

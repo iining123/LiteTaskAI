@@ -1,0 +1,2 @@
+com.litetask.common.web.config.CommonWebAutoConfiguration
+com.litetask.common.web.config.OpenApiAutoConfiguration

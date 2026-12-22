@@ -1,0 +1,13 @@
+{
+  "code": 40001,
+  "message": "Request validation failed.",
+  "data": {
+    "fields": [
+      {
+        "path": "requestedTokens",
+        "problem": "must be >= 1"
+      }
+    ]
+  },
+  "traceId": "contract-test"
+}

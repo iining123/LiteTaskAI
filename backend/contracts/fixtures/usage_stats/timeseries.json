@@ -1,0 +1,39 @@
+{
+  "start": "2026-11-14",
+  "end": "2026-11-16",
+  "points": [
+    {
+      "day": "2026-11-14",
+      "requests": 1,
+      "tokens": {
+        "inputCacheHit": 1200,
+        "inputCacheMiss": 4000,
+        "output": 670,
+        "reasoning": 0
+      },
+      "estimatedCost": null
+    },
+    {
+      "day": "2026-11-15",
+      "requests": 1,
+      "tokens": {
+        "inputCacheHit": 300,
+        "inputCacheMiss": 1500,
+        "output": 210,
+        "reasoning": 0
+      },
+      "estimatedCost": null
+    },
+    {
+      "day": "2026-11-16",
+      "requests": 1,
+      "tokens": {
+        "inputCacheHit": 0,
+        "inputCacheMiss": 0,
+        "output": 0,
+        "reasoning": 0
+      },
+      "estimatedCost": null
+    }
+  ]
+}

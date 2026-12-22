@@ -1,0 +1,11 @@
+# Runtime Budget（文档 4.3）。初始值，按演示脚本实测调整。
+max_concurrent_requests_per_user: 2
+max_concurrent_requests_per_workspace: 10
+billing_hold_tokens: 300000            # 计费冻结额（记忆系统文档 10.4）
+profiles:
+  default:
+    max_tokens: 300000           # 单轮请求额度
+    max_steps: 6
+    max_parallel_agents: 3
+    max_duration_seconds: 180
+    history_tokens: 30000        # 白板额度（笔记 + 未进笔记的原文）

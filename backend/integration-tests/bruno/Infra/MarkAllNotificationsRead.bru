@@ -1,0 +1,20 @@
+meta {
+  name: Mark All Notifications Read
+  type: http
+  seq: 18
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/notifications/read-all
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("mark all read succeeds", function () {
+    expect(res.status).to.equal(200);
+  });
+}

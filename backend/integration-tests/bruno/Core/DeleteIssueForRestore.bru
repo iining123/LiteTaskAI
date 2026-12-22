@@ -1,0 +1,20 @@
+meta {
+  name: Delete Issue For Restore
+  type: http
+  seq: 96
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/issues/{{issueId}}
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("issue is soft-deleted for restore", function () {
+    expect(res.status).to.equal(200);
+  });
+}

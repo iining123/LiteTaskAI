@@ -1,0 +1,21 @@
+meta {
+  name: List Attachments
+  type: http
+  seq: 12
+}
+
+get {
+  url: {{baseUrl}}/api/v1/issues/{{issueId}}/attachments
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("attachments are returned", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.data).to.be.an("array");
+  });
+}

@@ -1,0 +1,164 @@
+name: litetask-backend-infra
+
+services:
+  postgres:
+    image: pgvector/pgvector:${POSTGRES_IMAGE_TAG:-pg16}
+    container_name: litetask-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-litetask_backend}
+      POSTGRES_USER: ${POSTGRES_USER:-litetask}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-litetask_dev_password}
+      BILLING_DATABASE_USER: ${BILLING_DATABASE_USER:-litetask_billing}
+      BILLING_DATABASE_PASSWORD: ${BILLING_DATABASE_PASSWORD:-litetask_billing_dev_password}
+      TZ: ${TZ:-Australia/Sydney}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - litetask-backend-net
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  redis:
+    image: redis:${REDIS_IMAGE_TAG:-8-alpine}
+    container_name: litetask-redis
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-litetask_redis_password}
+      TZ: ${TZ:-Australia/Sydney}
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --requirepass
+      - ${REDIS_PASSWORD:-litetask_redis_password}
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - ./data/redis:/data
+    networks:
+      - litetask-backend-net
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "redis-cli -a \"$${REDIS_PASSWORD:-litetask_redis_password}\" ping | grep PONG"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  rabbitmq:
+    image: rabbitmq:${RABBITMQ_IMAGE_TAG:-4-management}
+    container_name: litetask-rabbitmq
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    hostname: litetask-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-litetask}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-litetask_dev_password}
+      RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_VHOST:-litetask_backend}
+      TZ: ${TZ:-Australia/Sydney}
+    ports:
+      - "${RABBITMQ_PORT:-5672}:5672"
+      - "${RABBITMQ_MANAGEMENT_PORT:-15672}:15672"
+    volumes:
+      - ./data/rabbitmq:/var/lib/rabbitmq
+    networks:
+      - litetask-backend-net
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  nacos:
+    image: nacos/nacos-server:${NACOS_IMAGE_TAG:-v2.3.2}
+    container_name: litetask-nacos
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      MODE: standalone
+      JVM_XMS: ${NACOS_JVM_XMS:-256m}
+      JVM_XMX: ${NACOS_JVM_XMX:-512m}
+      JVM_XMN: ${NACOS_JVM_XMN:-128m}
+      TZ: ${TZ:-Australia/Sydney}
+    ports:
+      - "${NACOS_PORT:-8848}:8848"
+      - "${NACOS_GRPC_PORT:-9848}:9848"
+      - "${NACOS_RAFT_PORT:-9849}:9849"
+    volumes:
+      - ./data/nacos/data:/home/nacos/data
+      - ./data/nacos/logs:/home/nacos/logs
+    networks:
+      - litetask-backend-net
+
+  minio:
+    image: elestio/minio:${MINIO_IMAGE_TAG:-latest}
+    container_name: litetask-minio
+    restart: unless-stopped
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    command: server /data --address ":9000" --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-litetask_minio}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-litetask_minio_password}
+      TZ: ${TZ:-Australia/Sydney}
+    ports:
+      - "${MINIO_API_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - ./data/minio:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+    networks:
+      - litetask-backend-net
+
+  mailhog:
+    image: mailhog/mailhog:${MAILHOG_IMAGE_TAG:-v1.0.1}
+    container_name: litetask-mailhog
+    restart: unless-stopped
+    depends_on:
+      minio:
+        condition: service_healthy
+    ports:
+      - "${MAILHOG_SMTP_PORT:-1025}:1025"
+      - "${MAILHOG_WEB_PORT:-8025}:8025"
+    networks:
+      - litetask-backend-net
+
+networks:
+  litetask-backend-net:
+    name: litetask-backend-net
+    driver: bridge

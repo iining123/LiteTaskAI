@@ -1,0 +1,36 @@
+meta {
+  name: Generate Issues
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/v1/ai/issues/generate
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+  X-User-Id: {{userId}}
+}
+
+body:json {
+  {
+    "projectId": "{{projectId}}",
+    "requirement": "Add audit history",
+    "expectedCount": 3
+  }
+}
+
+tests {
+  test("generate issues returns 200 with suggestions", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.code).to.equal(0);
+    expect(res.body.data.suggestions).to.be.an("array");
+  });
+}

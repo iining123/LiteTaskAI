@@ -1,0 +1,20 @@
+meta {
+  name: Delete Comment For Restore
+  type: http
+  seq: 102
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/comments/{{commentId}}
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("comment is soft-deleted for restore", function () {
+    expect(res.status).to.equal(200);
+  });
+}

@@ -1,0 +1,25 @@
+{
+  "planName": "free",
+  "unit": "token",
+  "period": {
+    "key": "2026-11-15",
+    "start": "2026-11-15T00:00:00+11:00",
+    "nextResetAt": "2026-12-15T00:00:00+11:00",
+    "timezone": "Australia/Sydney"
+  },
+  "workspace": {
+    "limit": 200000,
+    "used": 100,
+    "held": 10,
+    "available": 199890
+  },
+  "me": {
+    "used": 50,
+    "held": 0,
+    "cap": 1000,
+    "capSource": "MEMBER",
+    "available": 950
+  },
+  "defaultMemberCap": null,
+  "policyVersion": "2026-11-03.1"
+}

@@ -1,0 +1,22 @@
+meta {
+  name: Unread Notification Count After Read
+  type: http
+  seq: 17
+}
+
+get {
+  url: {{baseUrl}}/api/v1/notifications/unread-count
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{secondaryToken}}
+}
+
+tests {
+  test("unread count decreased after marking read", function () {
+    expect(res.status).to.equal(200);
+    const before = parseInt(bru.getEnvVar('unreadBefore') || '0', 10);
+    expect(res.body.data.count).to.be.below(before);
+  });
+}

@@ -1,0 +1,29 @@
+meta {
+  name: Forbidden Project Access
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/api/v1/projects/{{projectId}}
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tertiaryToken}}
+}
+
+docs {
+  The tertiary user is never added to any workspace/project, so accessing the main user's
+  real project is rejected with 403 - the project exists, so this is forbidden, not 404.
+}
+
+tests {
+  test("non-member project access is rejected with 403", function () {
+    expect(res.status).to.equal(403);
+    expect(res.body).to.be.an("object");
+    expect(res.body.code).to.equal(403001);
+    expect(res.body.message).to.be.a("string").and.to.not.be.empty;
+    expect(res.body.traceId).to.be.a("string").and.to.not.be.empty;
+  });
+}

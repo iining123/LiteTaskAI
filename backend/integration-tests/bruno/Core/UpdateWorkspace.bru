@@ -1,0 +1,33 @@
+meta {
+  name: Update Workspace
+  type: http
+  seq: 11
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/workspaces/{{workspaceId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "name": "Acme Workspace Updated",
+    "description": "Workspace updated by Bruno"
+  }
+}
+
+tests {
+  test("workspace is updated", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.data.name).to.equal("Acme Workspace Updated");
+  });
+}

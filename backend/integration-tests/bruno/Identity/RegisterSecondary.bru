@@ -1,0 +1,43 @@
+meta {
+  name: Register Secondary User
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/v1/auth/register
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "{{secondaryEmail}}",
+    "password": "{{secondaryPassword}}",
+    "displayName": "Bruno Member"
+  }
+}
+
+script:post-response {
+  const data = res.body && (res.body.data || res.body);
+  if (data && data.accessToken) {
+    bru.setEnvVar('secondaryToken', data.accessToken);
+  }
+  if (data && data.refreshToken) {
+    bru.setEnvVar('secondaryRefreshToken', data.refreshToken);
+  }
+}
+
+tests {
+  test("secondary user registration returns a token or user already exists", function () {
+    expect([200, 409]).to.include(res.status);
+    const data = res.body && (res.body.data || res.body);
+    if (res.status === 200) {
+      expect(data).to.have.property("accessToken");
+    }
+  });
+}

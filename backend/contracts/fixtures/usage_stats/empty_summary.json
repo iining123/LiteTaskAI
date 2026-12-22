@@ -1,0 +1,15 @@
+{
+  "start": "2026-11-01",
+  "end": "2026-11-03",
+  "requests": 0,
+  "modelCalls": 0,
+  "toolCalls": 0,
+  "tokens": {
+    "inputCacheHit": 0,
+    "inputCacheMiss": 0,
+    "output": 0,
+    "reasoning": 0
+  },
+  "estimatedCost": null,
+  "currency": "USD"
+}

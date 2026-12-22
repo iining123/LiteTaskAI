@@ -1,0 +1,21 @@
+meta {
+  name: Get Workspace
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/api/v1/workspaces/{{workspaceId}}
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("workspace detail is returned", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.data.id).to.equal(bru.getEnvVar("workspaceId"));
+  });
+}

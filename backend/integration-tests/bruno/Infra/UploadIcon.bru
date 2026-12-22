@@ -1,0 +1,32 @@
+meta {
+  name: Upload Icon
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/api/v1/files/icons?targetId={{workspaceId}}&isWorkspace=true
+  body: multipartForm
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:multipart-form {
+  file: @file(./fixtures/icon.png)
+}
+
+script:post-response {
+  if (res.body && res.body.data && res.body.data.fileId) {
+    bru.setEnvVar('iconFileId', res.body.data.fileId);
+  }
+}
+
+tests {
+  test("icon is uploaded", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.data).to.have.property("fileId");
+  });
+}

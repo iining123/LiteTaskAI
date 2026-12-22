@@ -1,0 +1,21 @@
+meta {
+  name: List Issue States
+  type: http
+  seq: 35
+}
+
+get {
+  url: {{baseUrl}}/api/v1/projects/{{projectId}}/issue-states
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("issue states are returned", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.data).to.be.an("array");
+  });
+}

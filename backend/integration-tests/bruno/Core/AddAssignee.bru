@@ -1,0 +1,37 @@
+meta {
+  name: Update Issue Assignees
+  type: http
+  seq: 40
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/issues/{{issueId}}/assignees
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "assigneeIds": ["{{secondaryUserId}}"]
+  }
+}
+
+docs {
+  Runs after AddWorkspaceMember + AddProjectMember so the secondary user is a project
+  member (required by validateProjectMember). Assigning the issue to the secondary user
+  raises an ISSUE_ASSIGNED notification for them, consumed asynchronously by infra-service.
+}
+
+tests {
+  test("issue assignees are replaced", function () {
+    expect(res.status).to.equal(200);
+  });
+}

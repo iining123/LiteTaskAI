@@ -1,0 +1,14 @@
+.git
+.idea
+.vscode
+**/target
+logs
+infra/data
+*.log
+*.pid
+.env
+.env.*
+!.env.example
+!.env.openai.example
+!.env.ai-api.example
+README*.tmp

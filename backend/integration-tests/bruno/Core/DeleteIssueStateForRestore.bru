@@ -1,0 +1,20 @@
+meta {
+  name: Delete Issue State For Restore
+  type: http
+  seq: 98
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/issue-states/{{stateId}}
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("issue state is soft-deleted while its issue is in trash", function () {
+    expect(res.status).to.equal(200);
+  });
+}

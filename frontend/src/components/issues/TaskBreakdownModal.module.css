@@ -1,0 +1,255 @@
+.breakdownModal :global(.ant-modal-content) {
+  padding: 0;
+  border: 1px solid #ececf4;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 22px 58px rgba(20, 20, 26, 0.24);
+}
+
+.breakdownModal :global(.ant-modal-header) {
+  margin: 0;
+  padding: 22px 26px 20px;
+  border-bottom: 1px solid #eceef4;
+  background: linear-gradient(135deg, #ffffff 0%, #fbfaff 100%);
+}
+
+.breakdownModal :global(.ant-modal-body) {
+  padding: 22px 26px 26px;
+}
+
+.breakdownModal :global(.ant-modal-close) {
+  top: 20px;
+  right: 22px;
+  color: #74798d;
+}
+
+.breakdownTitle {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding-right: 44px;
+}
+
+.breakdownTitle > span {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #eeedff;
+  color: #635bff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  box-shadow: 0 8px 18px rgba(99, 91, 255, 0.13);
+}
+
+.breakdownTitle > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.breakdownTitle strong {
+  color: #111827;
+  font-size: 19px;
+  line-height: 1.2;
+}
+
+.breakdownTitle small {
+  color: #74798d;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.breakdownPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.breakdownField {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.breakdownField > span,
+.breakdownActions label > span {
+  color: #74798d;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.05px;
+  text-transform: uppercase;
+}
+
+.breakdownField :global(textarea.ant-input),
+.breakdownActions :global(.ant-input-number) {
+  border-color: #dddfe7;
+  border-radius: 10px;
+  background: #f5f5f8;
+  color: #111827;
+  font-size: 15px;
+  box-shadow: inset 0 1px 2px rgba(20, 20, 28, 0.03);
+}
+
+.breakdownField :global(textarea.ant-input) {
+  min-height: 92px;
+  padding: 12px 14px;
+  resize: none;
+}
+
+.breakdownActions {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.breakdownActions label {
+  width: 130px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.breakdownActions :global(.ant-input-number) {
+  width: 100%;
+  height: 42px;
+}
+
+.breakdownActions :global(.ant-input-number-input) {
+  height: 40px;
+}
+
+.breakdownActions :global(.ant-btn-primary) {
+  height: 42px;
+  border-radius: 9px;
+  background: #635bff;
+  border-color: #635bff;
+  font-weight: 700;
+  box-shadow: 0 8px 16px rgba(99, 91, 255, 0.18);
+}
+
+.suggestionSection {
+  min-height: 0;
+}
+
+.suggestionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.suggestionHeader strong {
+  color: #111827;
+  font-size: 15px;
+}
+
+.suggestionHeader span {
+  min-width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #eeedff;
+  color: #635bff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.emptyState {
+  margin: 0;
+  border: 1px dashed #d6d9e4;
+  border-radius: 12px;
+  background: #fafafb;
+  color: #7b8194;
+  padding: 24px;
+  text-align: center;
+  font-size: 13px;
+}
+
+.suggestionList {
+  max-height: 300px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 4px;
+}
+
+.suggestionCard {
+  border: 1px solid #e3e5ee;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.suggestionCard > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.suggestionCard strong {
+  color: #111827;
+  font-size: 15px;
+}
+
+.suggestionCard p {
+  margin: 0;
+  color: #6b7280;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.suggestionCard :global(.ant-btn) {
+  flex: 0 0 auto;
+  height: 36px;
+  border-radius: 9px;
+  font-weight: 700;
+}
+
+.priorityPill {
+  width: fit-content;
+  border-radius: 999px;
+  background: #f5f5f8;
+  padding: 5px 9px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.priorityUrgent {
+  color: #ef4444;
+}
+
+.priorityHigh {
+  color: #f59e0b;
+}
+
+.priorityMedium {
+  color: #635bff;
+}
+
+.priorityLow {
+  color: #73788b;
+}
+
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.form label {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+}

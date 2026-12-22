@@ -1,0 +1,91 @@
+/* Shared white/blue P6 design, scoped to the real usage page and its calendars. */
+/* Contain horizontal overflow here so modal scroll locking can preserve the page background. */
+.page { background: #fff; color: #202b3a; min-width: 0; min-height: 100%; padding: 24px 32px 40px; font-size: 13px; overflow-x: hidden; }
+.inner { max-width: 1280px; margin: auto; }
+.page h1 { font-size: 25px; font-weight: 650; margin: 0; }
+.page h2 { font-size: 15px; font-weight: 600; margin: 0; }
+.page p { line-height: 1.65; margin: 8px 0; }
+.page small { color: #77808e; font-size: 11px; }
+.page select, .page input, .capForm input { font: inherit; color: inherit; min-height: 32px; padding: 5px 9px; border: 1px solid #dce1e8; border-radius: 5px; background: #fff; }
+.page select, .page button, .page select option, .capForm input[type=radio] { cursor: pointer; }
+.page select:disabled { cursor: not-allowed; }
+.page button:focus-visible, .page select:focus-visible, .page input:focus-visible { outline: 2px solid #275fba; outline-offset: 2px; }
+.workspacePicker { display: flex; justify-content: flex-end; margin-bottom: 24px; }
+.workspacePicker label { display: flex; align-items: center; gap: 10px; color: #77808e; }
+.heading { display: flex; justify-content: space-between; align-items: start; gap: 16px; margin-bottom: 26px; }
+.headingActions { display: flex; align-items: center; gap: 10px; }
+.muted { color: #77808e; font-size: 12px; }
+.overview { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 0; margin-bottom: 22px; }
+.overview article { padding: 12px 22px 16px; border-right: 1px solid #e7eaf0; min-width: 0; }
+.overview article:first-child { padding-left: 0; }
+.overview article:last-child { border: 0; }
+.metricLabel { display: flex; align-items: center; gap: 6px; color: #6d7785; font-size: 12px; margin-bottom: 15px; }
+.bigNumber { display: block; font-size: 30px; font-weight: 600; letter-spacing: -1px; line-height: 1.15; }
+.resetDate { font-size: 22px; font-weight: 600; display: block; }
+.badge { color: #68758a; background: #f0f3f7; border-radius: 4px; padding: 3px 6px; font-size: 10px; white-space: normal; }
+.quotaBar { height: 6px; display: flex; background: #edf1f5; border-radius: 3px; overflow: hidden; margin: 18px 0 8px; }
+.quotaBar span { flex-shrink: 0; }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; color: #7d8591; font-size: 10px; }
+.legend span:first-child { color: #248b75; }
+.legend span:nth-child(2) { color: #a38142; }
+.section { border-top: 1px solid #e7eaf0; padding: 26px 0; }
+.sectionHeader { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.filters select { max-width: 240px; font-size: 12px; }
+.filters :global(.ant-segmented) { font-size: 12px; }
+.dates { display: flex; align-items: end; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+.dates label { display: grid; gap: 5px; font-size: 12px; color: #6d7785; }
+.dates :global(.ant-picker) { width: 145px; }
+.dates :global(.ant-picker-input) input { padding: 0; min-height: 22px; font-size: 12px; cursor: pointer; }
+.dates :global(.ant-picker) { cursor: pointer; }
+.page :global(.ant-btn) { font-size: 12px; }
+/* Popups mount outside the page: this class is applied through DatePicker's popup root. */
+:global(.p6-calendar .ant-picker-cell:not(.ant-picker-cell-disabled)),
+:global(.p6-calendar .ant-picker-cell:not(.ant-picker-cell-disabled) .ant-picker-cell-inner),
+:global(.p6-calendar .ant-picker-header button) { cursor: pointer; }
+:global(.p6-calendar .ant-picker-cell-disabled), :global(.p6-calendar .ant-picker-cell-disabled .ant-picker-cell-inner) { cursor: not-allowed; }
+.chart { margin: 20px 0 12px; overflow-x: auto; padding: 0 2px 5px; }
+.bars { height: 170px; display: flex; gap: 15px; min-width: 280px; }
+.barColumn { flex: 1 0 25px; display: flex; flex-direction: column; align-items: center; min-width: 25px; gap: 8px; font-size: 10px; }
+.barColumn > span { height: 14px; }
+.barColumn small { font-size: 10px; white-space: nowrap; }
+.barTrack { height: 125px; width: 100%; max-width: 36px; display: flex; align-items: end; border-bottom: 1px solid #e7eaf0; }
+.bar { width: 100%; background: #a5c3ed; border-radius: 3px 3px 0 0; }
+.activityTotals { display: flex; gap: 9px; color: #77808e; font-size: 12px; }
+.activityTotals strong { color: #253347; }
+.activityTotals strong:nth-of-type(2) { margin-left: 15px; }
+.tableWrap { width: 100%; overflow-x: auto; }
+.page table { border-collapse: collapse; width: 100%; text-align: left; font-size: 12px; }
+.page th { color: #77808e; font-weight: 400; font-size: 11px; padding: 0 12px 12px; border-bottom: 1px solid #e7eaf0; white-space: nowrap; }
+.page td { padding: 15px 12px; border-bottom: 1px solid #eef0f4; vertical-align: middle; }
+.page th:first-child, .page td:first-child { padding-left: 0; }
+.page td small { display: block; font-size: 10px; margin-top: 5px; }
+.page td .badge { display: inline-block; }
+.nowrap { white-space: nowrap; }
+.textButton { background: transparent; border: 0; color: #334b72; text-align: left; font: inherit; padding: 0; line-height: 1.6; }
+.textButton:hover { color: #275fba; text-decoration: underline; }
+.search { display: flex; align-items: center; gap: 7px; color: #9ba3af; }
+.search input { width: 185px; }
+.pagination, .defaultRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; }
+.pagination > div { display: flex; align-items: center; gap: 12px; font-size: 11px; color: #77808e; }
+.banner, .warning { background: #fff9eb; border: 1px solid #eadab2; border-radius: 5px; color: #926522; padding: 14px; margin-bottom: 24px; }
+.danger { color: #bd3347; }
+.success { color: #248b75; font-size: 12px; }
+.empty { text-align: center; padding: 26px 12px; color: #77808e; }
+.footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: #77808e; font-size: 11px; border-top: 1px solid #e7eaf0; padding-top: 20px; }
+.capForm { display: grid; gap: 14px; color: #334155; }
+.capForm label { display: flex; align-items: center; gap: 10px; }
+.capForm input[type=radio] { min-height: auto; }
+.capForm input:disabled { background: #f4f6f9; cursor: not-allowed; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* Customizable native selects honor option cursors while preserving keyboard selection. */
+@supports (appearance: base-select) {
+  .page select, .page select::picker(select) { appearance: base-select; }
+  .page select::picker(select) { border: 1px solid #dce1e8; border-radius: 5px; padding: 4px; background: #fff; color: #253347; }
+  .page select option { padding: 7px 10px; border-radius: 4px; font-size: 12px; }
+  .page select option:hover { background: #f0f5ff; }
+  .page select option:checked { background: #eaf1ff; color: #275fba; }
+  .page select option::checkmark { display: none; }
+}
+@media (max-width: 1000px) { .page { padding: 22px; } .overview { grid-template-columns: 1fr 1fr; } .overview article:first-child { grid-column: 1 / -1; border-right: 0; border-bottom: 1px solid #e7eaf0; margin-bottom: 20px; padding-bottom: 22px; } .overview article:nth-child(2) { padding-left: 0; } .sectionHeader { flex-wrap: wrap; } }
+@media (max-width: 580px) { .page { padding: 20px 16px; } .workspacePicker { justify-content: start; } .heading { flex-wrap: wrap; } .bigNumber { font-size: 26px; } .resetDate { font-size: 18px; } .overview article { padding-right: 12px; padding-left: 12px; } .sectionHeader { align-items: start; } .filters { width: 100%; } .filters select { flex: 1; min-width: 0; max-width: 50%; } .filters :global(.ant-segmented) { margin-left: auto; } .search { flex: 1; min-width: 0; } .search input { width: 100%; min-width: 0; } .dates { gap: 8px; } .dates :global(.ant-picker) { width: 140px; } .pagination { flex-wrap: wrap; } .bars { gap: 10px; } }

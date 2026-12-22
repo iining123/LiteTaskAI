@@ -1,0 +1,39 @@
+meta {
+  name: Create Workspace
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/workspaces
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "name": "Acme Workspace",
+    "description": "Demo workspace created by Bruno"
+  }
+}
+
+script:post-response {
+  if (res.body && res.body.data && res.body.data.id) {
+    bru.setEnvVar('workspaceId', res.body.data.id);
+  }
+}
+
+tests {
+  test("workspace is created", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.data).to.have.property("id");
+  });
+}

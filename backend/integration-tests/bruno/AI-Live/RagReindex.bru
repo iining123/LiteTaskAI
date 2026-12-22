@@ -1,0 +1,35 @@
+meta {
+  name: RAG Reindex
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/api/v1/ai/projects/{{projectId}}/rag/reindex
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+  X-User-Id: {{userId}}
+}
+
+body:json {
+  {
+    "sourceTypes": ["PROJECT_DOCUMENT"]
+  }
+}
+
+tests {
+  test("rag reindex returns 200 with a summary", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.code).to.equal(0);
+    expect(res.body.data.total).to.be.a("number");
+    expect(res.body.data.reindexed).to.be.a("number");
+  });
+}

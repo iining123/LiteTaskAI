@@ -1,0 +1,24 @@
+meta {
+  name: AI Provider Info
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/ai/providers/current
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("provider info does not expose secrets", function () {
+    expect(res.status).to.equal(200);
+    const text = JSON.stringify(res.body);
+    expect(text).to.not.include("apiKey");
+    expect(text).to.not.include("Authorization");
+    expect(text).to.not.include("secret");
+  });
+}

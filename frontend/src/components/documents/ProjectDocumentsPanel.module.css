@@ -1,0 +1,79 @@
+.panel {
+  margin: 28px;
+  padding: 20px;
+  border: 1px solid #e2e5ed;
+  border-radius: 10px;
+  background-color: #ffffff;
+  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.header h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.header p {
+  margin: 4px 0 0;
+  color: #73788b;
+  font-size: 13px;
+}
+
+.nameCell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.nameCell div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.nameCell strong,
+.nameCell small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nameCell small {
+  color: #73788b;
+}
+
+.fileIcon {
+  color: #635bff;
+  font-size: 20px;
+}
+
+.actions {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.error {
+  padding: 16px;
+  border-radius: 8px;
+  background-color: #fef2f2;
+  color: #b91c1c;
+}
+
+@media (max-width: 720px) {
+  .panel {
+    margin: 16px;
+  }
+
+  .header {
+    flex-direction: column;
+  }
+}

@@ -1,0 +1,40 @@
+meta {
+  name: Refresh Token
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/auth/refresh
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "refreshToken": "{{refreshToken}}"
+  }
+}
+
+script:post-response {
+  const data = res.body && (res.body.data || res.body);
+  if (data && data.accessToken) {
+    bru.setEnvVar('token', data.accessToken);
+  }
+  if (data && data.refreshToken) {
+    bru.setEnvVar('refreshToken', data.refreshToken);
+  }
+}
+
+tests {
+  test("refresh returns access and refresh tokens", function () {
+    expect(res.status).to.equal(200);
+    const data = res.body && (res.body.data || res.body);
+    expect(data).to.have.property("accessToken");
+    expect(data).to.have.property("refreshToken");
+  });
+}

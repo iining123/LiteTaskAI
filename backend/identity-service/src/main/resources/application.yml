@@ -1,0 +1,101 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: identity-service
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+        # On a WSL2 / multi-NIC host Nacos auto-detection picks an unreachable IP
+        # (e.g. the host-only 172.x or a stale 10.255.255.254). Pin the registration
+        # IP via LITETASK_DISCOVERY_IP so the Gateway can actually reach the instance.
+        # Leave empty in single-NIC environments to keep auto-detection.
+        ip: ${LITETASK_DISCOVERY_IP:127.0.0.1}
+  datasource:
+    url: jdbc:postgresql://localhost:5432/litetask_backend?currentSchema=identity
+    username: litetask
+    password: litetask_dev_password
+    driver-class-name: org.postgresql.Driver
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: litetask_redis_password
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: litetask
+    password: litetask_dev_password
+    virtual-host: litetask_backend
+  flyway:
+    enabled: true
+    schemas: identity
+    table: flyway_schema_history
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+springdoc:
+  api-docs:
+    enabled: ${LITETASK_SWAGGER_ENABLED:true}
+  swagger-ui:
+    enabled: ${LITETASK_SWAGGER_ENABLED:true}
+
+mybatis-plus:
+  type-aliases-package: com.litetask.identity.domain.entity
+  configuration:
+    map-underline-to-camel-case: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: 'health,info'
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  file:
+    path: ${LOG_PATH:./logs/${spring.application.name}}
+  level:
+    root: INFO
+    com.litetask: DEBUG
+    # Suppress MyBatis-Plus mapper SQL parameter logging — at DEBUG it would print plaintext
+    # password-reset tokens, reset URLs, password hashes and refresh tokens as bound parameters,
+    # which violates the logging redaction rules in CLAUDE.md §4. Keep this at INFO regardless of
+    # the broader com.litetask level.
+    com.litetask.identity.infrastructure.mapper: INFO
+    org.springframework.web: INFO
+    org.springframework.security: INFO
+    org.springframework.amqp: INFO
+    org.mybatis: INFO
+
+litetask:
+  logging:
+    request-log-enabled: true
+    mask-sensitive-fields: true
+    log-request-body: false
+    max-request-body-log-length: 0
+    async-mdc-enabled: true
+    log-format: ${LOG_FORMAT:text}
+  jwt:
+    secret: ${LITETASK_JWT_SECRET:litetask_jwt_secret_key_must_be_very_long_at_least_32_bytes_long_here}
+    expiration-ms: ${LITETASK_JWT_EXPIRATION_MS:7200000} # 2 hours
+  openapi:
+    title: LiteTask Identity Service API
+    description: Authentication, sessions, password reset, and current-user identity APIs.
+    version: ${LITETASK_API_VERSION:1.0.0}
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+springdoc:
+  api-docs:
+    enabled: ${LITETASK_SWAGGER_ENABLED:false}
+  swagger-ui:
+    enabled: ${LITETASK_SWAGGER_ENABLED:false}

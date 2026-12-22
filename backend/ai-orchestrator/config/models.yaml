@@ -1,0 +1,22 @@
+# Map model roles to LiteLLM model IDs; callers only reference role names.
+# deepseek-flash was verified in the account model list during P2 preflight.
+roles:
+  planner:
+    primary: deepseek/deepseek-flash
+    fallbacks: []
+    temperature: 0.2
+  agent:
+    primary: deepseek/deepseek-flash
+    fallbacks: []
+    temperature: 0.2
+  summarizer:
+    primary: deepseek/deepseek-flash
+    fallbacks: []
+    temperature: 0.4
+  memory:                          # 对话笔记压缩（后台，平台成本，不向用户收费）
+    primary: deepseek/deepseek-flash
+    fallbacks: []
+    temperature: 0.2
+
+# Prices per million tokens are reserved for future estimates, not billing.
+prices: {}

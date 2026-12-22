@@ -1,0 +1,40 @@
+meta {
+  name: Create Export
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/exports/issues
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "workspaceId": "{{workspaceId}}",
+    "projectId": "{{projectId}}",
+    "format": "CSV"
+  }
+}
+
+script:post-response {
+  if (res.body && res.body.data && res.body.data.id) {
+    bru.setEnvVar('jobId', res.body.data.id);
+  }
+}
+
+tests {
+  test("export job is created", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.data).to.have.property("id");
+  });
+}

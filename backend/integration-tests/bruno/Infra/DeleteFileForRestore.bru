@@ -1,0 +1,20 @@
+meta {
+  name: Delete File For Restore
+  type: http
+  seq: 70
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/files/{{fileId}}
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("file is soft-deleted for restore", function () {
+    expect(res.status).to.equal(200);
+  });
+}

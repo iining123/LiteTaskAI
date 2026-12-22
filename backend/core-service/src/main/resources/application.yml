@@ -1,0 +1,138 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: core-service
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+        # Pin Nacos registration IP — see identity-service comment.
+        ip: ${LITETASK_DISCOVERY_IP:127.0.0.1}
+  datasource:
+    url: jdbc:postgresql://localhost:5432/litetask_backend?currentSchema=core&stringtype=unspecified
+    username: litetask
+    password: litetask_dev_password
+    driver-class-name: org.postgresql.Driver
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: litetask_redis_password
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: litetask
+    password: litetask_dev_password
+    virtual-host: litetask_backend
+    # An outbox row is PUBLISHED only after the broker confirms the message. Without confirms a
+    # socket write can appear successful immediately before a connection loss and the event is
+    # then permanently skipped by the retry job.
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+    listener:
+      simple:
+        # Per-message ack so the retry/DLQ advice chain controls redelivery.
+        acknowledge-mode: auto
+  flyway:
+    enabled: true
+    schemas: core
+    table: flyway_schema_history
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+springdoc:
+  api-docs:
+    enabled: ${LITETASK_SWAGGER_ENABLED:true}
+  swagger-ui:
+    enabled: ${LITETASK_SWAGGER_ENABLED:true}
+
+mybatis-plus:
+  type-aliases-package: com.litetask.core.domain
+  configuration:
+    map-underline-to-camel-case: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: 'health,info'
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  file:
+    path: ${LOG_PATH:./logs/${spring.application.name}}
+  level:
+    root: INFO
+    com.litetask: DEBUG
+    # Suppress MyBatis-Plus mapper SQL parameter logging — at DEBUG it would print issue/comment
+    # bodies, outbox event payloads and other potentially sensitive bound parameters, violating the
+    # logging redaction rules in CLAUDE.md §4. Keep this at INFO regardless of the broader
+    # com.litetask level.
+    com.litetask.core.infrastructure.mapper: INFO
+    org.springframework.web: INFO
+    org.springframework.security: INFO
+    org.springframework.amqp: INFO
+    org.mybatis: INFO
+
+litetask:
+  outbox:
+    publisher-confirm-timeout: ${LITETASK_OUTBOX_PUBLISHER_CONFIRM_TIMEOUT:5s}
+  logging:
+    request-log-enabled: true
+    mask-sensitive-fields: true
+    log-request-body: false
+    max-request-body-log-length: 0
+    async-mdc-enabled: true
+    log-format: ${LOG_FORMAT:text}
+  openapi:
+    title: LiteTask Core Service API
+    description: Workspaces, projects, issues, labels, states, comments, and user profile APIs.
+    version: ${LITETASK_API_VERSION:1.0.0}
+  # Core generates issue exports and uploads them directly to object storage. Keep this aligned
+  # with infra-service so native dev/CI launches use the authenticated MinIO defaults too.
+  storage:
+    type: ${LITETASK_STORAGE_TYPE:minio-s3}
+    s3:
+      endpoint: ${LITETASK_STORAGE_S3_ENDPOINT:http://localhost:9000}
+      region: ${LITETASK_STORAGE_S3_REGION:us-east-1}
+      access-key: ${LITETASK_STORAGE_S3_ACCESS_KEY:litetask_minio}
+      secret-key: ${LITETASK_STORAGE_S3_SECRET_KEY:litetask_minio_password}
+      path-style-access: true
+    buckets:
+      attachments: ${LITETASK_STORAGE_BUCKET_ATTACHMENTS:litetask-attachments}
+      icons: ${LITETASK_STORAGE_BUCKET_ICONS:litetask-icons}
+      avatars: ${LITETASK_STORAGE_BUCKET_AVATARS:litetask-avatars}
+      exports: ${LITETASK_STORAGE_BUCKET_EXPORTS:litetask-exports}
+      rag-documents: ${LITETASK_STORAGE_BUCKET_RAG:litetask-rag-documents}
+      temp: ${LITETASK_STORAGE_BUCKET_TEMP:litetask-temp}
+  # Retention purge: physical cleanup of resources past their 30-day purge_after deadline.
+  # `period` (the 30-day window) is bound in common-db RetentionProperties; here only the scheduler
+  # knobs. The purge job is greenfield FOR UPDATE SKIP LOCKED + same-transaction aggregate delete.
+  retention:
+    purge:
+      enabled: ${LITETASK_RETENTION_PURGE_ENABLED:true}
+      # Dry-run (plan §16.1): default true so a first deployment logs the expired backlog but purges
+      # NOTHING until an operator reviews the backlog and sets LITETASK_RETENTION_PURGE_DRY_RUN=false.
+      dry-run: ${LITETASK_RETENTION_PURGE_DRY_RUN:true}
+      cron: ${LITETASK_RETENTION_PURGE_CRON:0 17 3 * * *}
+      zone: ${LITETASK_RETENTION_PURGE_ZONE:UTC}
+      batch-size: ${LITETASK_RETENTION_PURGE_BATCH_SIZE:100}
+      max-batches-per-run: ${LITETASK_RETENTION_PURGE_MAX_BATCHES:20}
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+springdoc:
+  api-docs:
+    enabled: ${LITETASK_SWAGGER_ENABLED:false}
+  swagger-ui:
+    enabled: ${LITETASK_SWAGGER_ENABLED:false}

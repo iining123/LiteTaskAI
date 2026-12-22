@@ -1,0 +1,32 @@
+meta {
+  name: Update Workspace Member Role
+  type: http
+  seq: 14
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/workspaces/{{workspaceId}}/members/{{workspaceMemberId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "role": "VIEWER"
+  }
+}
+
+tests {
+  test("workspace member role is updated", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.data.role).to.equal("VIEWER");
+  });
+}

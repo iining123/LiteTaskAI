@@ -1,0 +1,20 @@
+meta {
+  name: Delete Workspace For Restore
+  type: http
+  seq: 90
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/workspaces/{{workspaceId}}
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("workspace is soft-deleted for restore", function () {
+    expect(res.status).to.equal(200);
+  });
+}

@@ -1,0 +1,20 @@
+meta {
+  name: Unauthorized Core
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/workspaces
+  auth: none
+}
+
+tests {
+  test("missing token is rejected with 401", function () {
+    expect(res.status).to.equal(401);
+    expect(res.body).to.be.an("object");
+    expect(res.body.code).to.equal(401001);
+    expect(res.body.message).to.be.a("string").and.to.not.be.empty;
+    expect(res.body.traceId).to.be.a("string").and.to.not.be.empty;
+  });
+}

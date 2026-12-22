@@ -1,0 +1,20 @@
+meta {
+  name: Delete File Cleanup
+  type: http
+  seq: 9
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/files/{{fileId}}
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("file cleanup succeeds or is already gone", function () {
+    expect([200, 404]).to.include(res.status);
+  });
+}

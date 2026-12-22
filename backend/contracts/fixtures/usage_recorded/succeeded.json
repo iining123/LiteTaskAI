@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "requestId": "00000000-0000-4000-8000-000000000001",
+  "workspaceId": "2b6c1f0e-8d4a-4c3e-9a51-6f2d7e8a9b10",
+  "userId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "reservationId": "rsv_00000001",
+  "capability": "AI_REQUEST",
+  "origin": "AI",
+  "mode": "RISK_ANALYSIS",
+  "status": "SUCCEEDED",
+  "terminationReason": "ANSWER_SAVED",
+  "startedAt": "2026-11-14T12:59:50Z",
+  "finishedAt": "2026-11-14T13:00:30Z",
+  "totals": {
+    "inputCacheHit": 3600,
+    "inputCacheMiss": 7400,
+    "output": 1990,
+    "reasoning": 0
+  },
+  "steps": [
+    {
+      "kind": "MODEL",
+      "agentId": null,
+      "agentRunId": null,
+      "model": "deepseek/deepseek-flash",
+      "provider": "deepseek",
+      "toolId": null,
+      "tokens": {
+        "inputCacheHit": 0,
+        "inputCacheMiss": 900,
+        "output": 30,
+        "reasoning": 0
+      },
+      "latencyMs": 801,
+      "status": "SUCCEEDED",
+      "dimensions": {},
+      "metered": true,
+      "estimated": false
+    },
+    {
+      "kind": "MODEL",
+      "agentId": "risk",
+      "agentRunId": "00000000-0000-4000-8000-000000000202",
+      "model": "deepseek/deepseek-flash",
+      "provider": "deepseek",
+      "toolId": null,
+      "tokens": {
+        "inputCacheHit": 1200,
+        "inputCacheMiss": 3100,
+        "output": 640,
+        "reasoning": 0
+      },
+      "latencyMs": 802,
+      "status": "SUCCEEDED",
+      "dimensions": {},
+      "metered": true,
+      "estimated": false
+    },
+    {
+      "kind": "TOOL",
+      "agentId": "risk",
+      "agentRunId": "00000000-0000-4000-8000-000000000203",
+      "model": null,
+      "provider": null,
+      "toolId": "list_tasks",
+      "tokens": {
+        "inputCacheHit": 0,
+        "inputCacheMiss": 0,
+        "output": 0,
+        "reasoning": 0
+      },
+      "latencyMs": 303,
+      "status": "SUCCEEDED",
+      "dimensions": {},
+      "metered": true,
+      "estimated": false
+    },
+    {
+      "kind": "TOOL",
+      "agentId": "risk",
+      "agentRunId": "00000000-0000-4000-8000-000000000204",
+      "model": null,
+      "provider": null,
+      "toolId": "ask_project_documents",
+      "tokens": {
+        "inputCacheHit": 0,
+        "inputCacheMiss": 0,
+        "output": 0,
+        "reasoning": 0
+      },
+      "latencyMs": 304,
+      "status": "SUCCEEDED",
+      "dimensions": {},
+      "metered": false,
+      "estimated": false
+    },
+    {
+      "kind": "MODEL",
+      "agentId": "risk",
+      "agentRunId": "00000000-0000-4000-8000-000000000205",
+      "model": "deepseek/deepseek-flash",
+      "provider": "deepseek",
+      "toolId": null,
+      "tokens": {
+        "inputCacheHit": 2400,
+        "inputCacheMiss": 800,
+        "output": 420,
+        "reasoning": 0
+      },
+      "latencyMs": 805,
+      "status": "SUCCEEDED",
+      "dimensions": {},
+      "metered": true,
+      "estimated": false
+    },
+    {
+      "kind": "MODEL",
+      "agentId": null,
+      "agentRunId": null,
+      "model": "deepseek/deepseek-flash",
+      "provider": "deepseek",
+      "toolId": null,
+      "tokens": {
+        "inputCacheHit": 0,
+        "inputCacheMiss": 2600,
+        "output": 900,
+        "reasoning": 0
+      },
+      "latencyMs": 806,
+      "status": "SUCCEEDED",
+      "dimensions": {},
+      "metered": true,
+      "estimated": false
+    }
+  ]
+}

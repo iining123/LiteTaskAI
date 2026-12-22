@@ -1,0 +1,25 @@
+{
+  "planName": "pro",
+  "unit": "token",
+  "period": {
+    "key": "2026-10-15",
+    "start": "2026-10-15T00:00:00+11:00",
+    "nextResetAt": "2026-11-15T00:00:00+11:00",
+    "timezone": "Australia/Sydney"
+  },
+  "workspace": {
+    "limit": 2000000,
+    "used": 352200,
+    "held": 4000,
+    "available": 1643800
+  },
+  "me": {
+    "used": 67500,
+    "held": 0,
+    "cap": null,
+    "capSource": null,
+    "available": null
+  },
+  "defaultMemberCap": null,
+  "policyVersion": "2026-11-03.1"
+}

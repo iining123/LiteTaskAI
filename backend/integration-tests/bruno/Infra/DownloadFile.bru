@@ -1,0 +1,20 @@
+meta {
+  name: Download File
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseUrl}}/api/v1/files/{{fileId}}/download
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("file download endpoint responds", function () {
+    expect(res.status).to.equal(200);
+  });
+}

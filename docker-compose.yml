@@ -1,0 +1,21 @@
+include:
+  - path: ./backend/docker-compose.dev.yml
+
+services:
+  frontend:
+    image: ${LITETASK_IMAGE_REGISTRY:-litetask}/frontend:${LITETASK_IMAGE_TAG:-latest}
+    container_name: litetask-dev-frontend
+    restart: unless-stopped
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_ORIGIN: ${VITE_API_ORIGIN:-}
+    depends_on:
+      gateway-service:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    networks:
+      - litetask-backend-net
+

@@ -1,0 +1,159 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: infra-service
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+        # On a WSL2 / multi-NIC host Nacos auto-detection picks an unreachable IP
+        # (e.g. the host-only 172.x or a stale 10.255.255.254). Pin the registration
+        # IP via LITETASK_DISCOVERY_IP so the Gateway can actually reach the instance.
+        # Leave empty in single-NIC environments to keep auto-detection.
+        ip: ${LITETASK_DISCOVERY_IP:127.0.0.1}
+  datasource:
+    url: jdbc:postgresql://localhost:5432/litetask_backend?currentSchema=infra&stringtype=unspecified
+    username: litetask
+    password: litetask_dev_password
+    driver-class-name: org.postgresql.Driver
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: litetask_redis_password
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: litetask
+    password: litetask_dev_password
+    virtual-host: litetask_backend
+    listener:
+      simple:
+        # Acknowledge per-message so the retry/DLQ advice chain controls redelivery.
+        acknowledge-mode: auto
+  mail:
+    host: localhost
+    port: 1025
+    username: ''
+    password: ''
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+  flyway:
+    enabled: true
+    schemas: infra
+    table: flyway_schema_history
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+  # Spring's defaults (1MB per file, 10MB per request) reject uploads long before
+  # FileValidationService applies its own per-category limits (20MB default, 50MB documents,
+  # 5MB images). Allow the largest category here and let the service enforce the rest.
+  servlet:
+    multipart:
+      max-file-size: ${LITETASK_UPLOAD_MAX_FILE_SIZE:50MB}
+      max-request-size: ${LITETASK_UPLOAD_MAX_REQUEST_SIZE:55MB}
+
+springdoc:
+  api-docs:
+    enabled: ${LITETASK_SWAGGER_ENABLED:true}
+  swagger-ui:
+    enabled: ${LITETASK_SWAGGER_ENABLED:true}
+
+mybatis-plus:
+  type-aliases-package: com.litetask.infra.domain
+  configuration:
+    map-underline-to-camel-case: true
+
+logging:
+  file:
+    path: ${LOG_PATH:./logs/${spring.application.name}}
+  level:
+    root: INFO
+    com.litetask: DEBUG
+    # Suppress MyBatis-Plus mapper SQL parameter logging — at DEBUG it would print the full
+    # email body (which embeds the reset URL + plaintext token) and notification payloads as bound
+    # parameters, violating the logging redaction rules in CLAUDE.md §4. Keep this at INFO
+    # regardless of the broader com.litetask level.
+    com.litetask.infra.infrastructure.mapper: INFO
+    org.springframework.web: INFO
+    org.springframework.security: INFO
+    org.springframework.amqp: INFO
+    org.mybatis: INFO
+
+litetask:
+  logging:
+    request-log-enabled: true
+    mask-sensitive-fields: true
+    log-request-body: false
+    max-request-body-log-length: 0
+    async-mdc-enabled: true
+    log-format: ${LOG_FORMAT:text}
+  core-service:
+    url: http://localhost:8082
+  mail:
+    from: noreply@litetask.local
+    reset-base-url: http://localhost:3000/reset-password?token=
+  openapi:
+    title: LiteTask Infra Service API
+    description: File, document, notification, and export job APIs.
+    version: ${LITETASK_API_VERSION:1.0.0}
+  # Object storage (MinIO in dev, AWS S3 in prod). Mirrors ai-service config.
+  storage:
+    type: ${LITETASK_STORAGE_TYPE:minio-s3}
+    s3:
+      endpoint: ${LITETASK_STORAGE_S3_ENDPOINT:http://localhost:9000}
+      region: ${LITETASK_STORAGE_S3_REGION:us-east-1}
+      access-key: ${LITETASK_STORAGE_S3_ACCESS_KEY:litetask_minio}
+      secret-key: ${LITETASK_STORAGE_S3_SECRET_KEY:litetask_minio_password}
+      path-style-access: true
+      # Browser-facing object-store URL for presigned links. Blank = stream every download
+      # through infra-service (needed in Docker, where the endpoint is the internal minio:9000).
+      public-endpoint: ${LITETASK_STORAGE_S3_PUBLIC_ENDPOINT:}
+    buckets:
+      attachments: ${LITETASK_STORAGE_BUCKET_ATTACHMENTS:litetask-attachments}
+      icons: ${LITETASK_STORAGE_BUCKET_ICONS:litetask-icons}
+      avatars: ${LITETASK_STORAGE_BUCKET_AVATARS:litetask-avatars}
+      exports: ${LITETASK_STORAGE_BUCKET_EXPORTS:litetask-exports}
+      rag-documents: ${LITETASK_STORAGE_BUCKET_RAG:litetask-rag-documents}
+      temp: ${LITETASK_STORAGE_BUCKET_TEMP:litetask-temp}
+  # Object-cleanup task queue + job (task card E / plan §9.5, §11.1). Off by default: the service,
+  # transaction-service and job beans are @ConditionalOnProperty(enabled=true), so the whole subsystem
+  # is absent from the context until an operator opts in (plan §16.1 step 10 "最后启用 Infra
+  # ObjectCleanupJob"). Enable in prod only after the Core retention purge is running and a dry-run
+  # backlog check looks healthy (plan §16.3).
+  retention:
+    object-cleanup:
+      enabled: ${LITETASK_RETENTION_OBJECT_CLEANUP_ENABLED:false}
+      delay-ms: ${LITETASK_RETENTION_OBJECT_CLEANUP_DELAY_MS:30000}
+      batch-size: ${LITETASK_RETENTION_OBJECT_CLEANUP_BATCH_SIZE:50}
+      max-retries: ${LITETASK_RETENTION_OBJECT_CLEANUP_MAX_RETRIES:10}
+      lease-duration: ${LITETASK_RETENTION_OBJECT_CLEANUP_LEASE_DURATION:PT5M}
+      backoff-base-ms: ${LITETASK_RETENTION_OBJECT_CLEANUP_BACKOFF_BASE_MS:30000}
+      backoff-max-ms: ${LITETASK_RETENTION_OBJECT_CLEANUP_BACKOFF_MAX_MS:3600000}
+      max-batches-per-run: ${LITETASK_RETENTION_OBJECT_CLEANUP_MAX_BATCHES_PER_RUN:4}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: 'health,info'
+  endpoint:
+    health:
+      show-details: always
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+springdoc:
+  api-docs:
+    enabled: ${LITETASK_SWAGGER_ENABLED:false}
+  swagger-ui:
+    enabled: ${LITETASK_SWAGGER_ENABLED:false}

@@ -1,0 +1,35 @@
+meta {
+  name: Weekly Report
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/v1/ai/projects/{{projectId}}/weekly-report
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+  X-User-Id: {{userId}}
+}
+
+body:json {
+  {
+    "activitySummary": "API work completed",
+    "issuesSummary": "Two items remain"
+  }
+}
+
+tests {
+  test("weekly report returns 200 with content", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.code).to.equal(0);
+    expect(res.body.data.content).to.be.a("string").and.to.not.be.empty;
+  });
+}

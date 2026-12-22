@@ -1,0 +1,21 @@
+meta {
+  name: List Issue Activities
+  type: http
+  seq: 25
+}
+
+get {
+  url: {{baseUrl}}/api/v1/issues/{{issueId}}/activities?page=1&size=20
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("issue activities page is returned", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.data.items).to.be.an("array");
+  });
+}

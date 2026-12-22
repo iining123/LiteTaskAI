@@ -1,0 +1,40 @@
+meta {
+  name: Create Project
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/workspaces/{{workspaceId}}/projects
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "name": "Demo Project",
+    "identifier": "DEMO",
+    "description": "Bruno-created demo project"
+  }
+}
+
+script:post-response {
+  if (res.body && res.body.data && res.body.data.id) {
+    bru.setEnvVar('projectId', res.body.data.id);
+  }
+}
+
+tests {
+  test("project is created", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.data).to.have.property("id");
+  });
+}

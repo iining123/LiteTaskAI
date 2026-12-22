@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "issueId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Task ID"
+    },
+    "content": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 5000
+    }
+  },
+  "required": [
+    "issueId",
+    "content"
+  ],
+  "additionalProperties": false
+}

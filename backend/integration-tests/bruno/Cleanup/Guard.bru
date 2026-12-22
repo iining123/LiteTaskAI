@@ -1,0 +1,32 @@
+meta {
+  name: Cleanup Guard
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/users/me
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+docs {
+  Safety gate for the Cleanup folder. The DELETEs below are destructive, so unless the active
+  environment has allowDestructiveCleanup=true the post-response script stops the run and no
+  deletes fire. Set the var in the Bruno environment or via --env-var allowDestructiveCleanup=true.
+}
+
+script:post-response {
+  if (bru.getEnvVar('allowDestructiveCleanup') !== 'true') {
+    bru.setNextRequest(null);
+  }
+}
+
+tests {
+  test("cleanup guard is reachable", function () {
+    expect(res.status).to.equal(200);
+  });
+}

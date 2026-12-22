@@ -1,0 +1,31 @@
+meta {
+  name: Replace Issue Labels
+  type: http
+  seq: 33
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/issues/{{issueId}}/labels
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "labelIds": ["{{labelId}}"]
+  }
+}
+
+tests {
+  test("issue labels are replaced", function () {
+    expect(res.status).to.equal(200);
+  });
+}

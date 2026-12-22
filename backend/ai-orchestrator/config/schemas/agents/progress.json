@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "summary": {
+      "type": "string"
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "citationIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Supporting citation IDs returned by tools"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "insufficient": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Missing or insufficient information"
+    }
+  },
+  "required": [
+    "summary"
+  ],
+  "additionalProperties": false
+}

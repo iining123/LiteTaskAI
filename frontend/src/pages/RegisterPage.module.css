@@ -1,0 +1,211 @@
+.registerPage {
+  min-height: 100vh;
+  display: flex;
+  background-color: #f4f6fb;
+}
+
+/* Left panel */
+
+.leftPanel {
+  width: 520px;
+  min-height: 100vh;
+  background-color: #11121a;
+  color: white;
+  padding: 46px;
+  display: flex;
+  flex-direction: column;
+}
+
+.logoBox {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logoIcon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background-color: #5b5ce2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 17px;
+}
+
+.logoText {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.leftContent {
+  margin-top: 120px;
+}
+
+.leftContent h1 {
+  margin: 0;
+  font-size: 34px;
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: -0.7px;
+}
+
+.leftContent p {
+  width: 380px;
+  margin: 24px 0 28px;
+  color: #a7a9b7;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.tagList {
+  width: 430px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tagList span {
+  height: 29px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background-color: #242547;
+  color: #b9bbff;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  letter-spacing: 0.4px;
+}
+
+/* Right panel */
+
+.rightPanel {
+  flex: 1;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+}
+
+.formCard {
+  width: 400px;
+}
+
+.formCard h2 {
+  margin: 0 0 8px;
+  font-size: 29px;
+  line-height: 1.2;
+  color: #111827;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.subtitle {
+  margin: 0 0 30px;
+  color: #6f7487;
+  font-size: 15px;
+}
+
+.nameRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.formCard :global(.ant-form-item) {
+  margin-bottom: 16px;
+}
+
+.formCard :global(.ant-form-item-label) {
+  padding-bottom: 5px;
+}
+
+.formCard :global(.ant-form-item-label > label) {
+  color: #666b7d;
+  font-size: 11px;
+  letter-spacing: 1.4px;
+  font-weight: 600;
+}
+
+.input {
+  height: 41px;
+  border-radius: 7px;
+  border-color: #e3e6ef;
+  background-color: white;
+}
+
+.input:hover,
+.input:focus,
+.input:focus-within {
+  border-color: #5b5ce2 !important;
+  box-shadow: 0 0 0 2px rgba(91, 92, 226, 0.08) !important;
+}
+
+.createButton {
+  height: 47px;
+  margin-top: 2px;
+  border-radius: 7px;
+  background-color: #5b5ce2;
+  border-color: #5b5ce2;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.createButton:hover {
+  background-color: #4f50d4 !important;
+  border-color: #4f50d4 !important;
+}
+
+.signinText {
+  margin-top: 30px;
+  text-align: center;
+  color: #74798d;
+  font-size: 14px;
+}
+
+.signinText a {
+  color: #5b5ce2;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+  .registerPage {
+    flex-direction: column;
+  }
+
+  .leftPanel {
+    width: 100%;
+    min-height: auto;
+    padding: 32px;
+  }
+
+  .leftContent {
+    margin-top: 60px;
+  }
+
+  .leftContent p,
+  .tagList {
+    width: 100%;
+  }
+
+  .rightPanel {
+    padding: 48px 24px;
+  }
+
+  .formCard {
+    width: 100%;
+    max-width: 380px;
+  }
+}
+
+@media (max-width: 480px) {
+  .nameRow {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

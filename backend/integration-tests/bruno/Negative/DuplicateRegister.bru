@@ -1,0 +1,33 @@
+meta {
+  name: Duplicate Register
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/auth/register
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "adam@example.com",
+    "password": "Secret1234!",
+    "displayName": "Adam"
+  }
+}
+
+tests {
+  test("duplicate email is rejected with 409", function () {
+    expect(res.status).to.equal(409);
+    expect(res.body).to.be.an("object");
+    expect(res.body.code).to.equal(409001);
+    expect(res.body.message).to.be.a("string").and.to.not.be.empty;
+    expect(res.body.traceId).to.be.a("string").and.to.not.be.empty;
+  });
+}

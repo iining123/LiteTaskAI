@@ -1,0 +1,21 @@
+meta {
+  name: RestoreDocument
+  type: http
+  seq: 75
+}
+
+post {
+  url: {{baseUrl}}/api/v1/projects/{{projectId}}/documents/{{documentId}}/restore
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("RestoreDocument succeeds", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.data.documentId).to.equal(bru.getEnvVar('documentId'));
+  });
+}

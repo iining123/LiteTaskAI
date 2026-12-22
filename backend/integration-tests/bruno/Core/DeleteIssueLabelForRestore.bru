@@ -1,0 +1,20 @@
+meta {
+  name: Delete Issue Label For Restore
+  type: http
+  seq: 105
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/issue-labels/{{labelId}}
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("issue label is soft-deleted for restore", function () {
+    expect(res.status).to.equal(200);
+  });
+}

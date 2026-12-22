@@ -1,0 +1,12 @@
+{
+  "name": "litetask-bruno-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bruno API integration tests for the LiteTask backend. Pins the Bruno CLI version so CI and local runs match.",
+  "scripts": {
+    "test": "bru run -r --env local --bail"
+  },
+  "devDependencies": {
+    "@usebruno/cli": "4.0.0"
+  }
+}

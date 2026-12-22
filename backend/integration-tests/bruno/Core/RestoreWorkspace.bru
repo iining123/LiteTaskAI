@@ -1,0 +1,21 @@
+meta {
+  name: RestoreWorkspace
+  type: http
+  seq: 92
+}
+
+post {
+  url: {{baseUrl}}/api/v1/workspaces/{{workspaceId}}/restore
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("RestoreWorkspace succeeds", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.data.id).to.equal(bru.getEnvVar('workspaceId'));
+  });
+}

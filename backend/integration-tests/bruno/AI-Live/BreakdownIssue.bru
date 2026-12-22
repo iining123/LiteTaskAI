@@ -1,0 +1,35 @@
+meta {
+  name: Breakdown Issue
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/v1/ai/issues/{{issueId}}/breakdown
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+  X-User-Id: {{userId}}
+}
+
+body:json {
+  {
+    "hint": "backend first",
+    "maxSubIssues": 4
+  }
+}
+
+tests {
+  test("breakdown returns 200 with sub-issues", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.code).to.equal(0);
+    expect(res.body.data.subIssues).to.be.an("array");
+  });
+}

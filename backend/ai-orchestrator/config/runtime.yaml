@@ -1,0 +1,43 @@
+# 全局插件选择（文档 4.5）。换实现只改这里；引用未实现的插件会拒绝启动。
+prompts:
+  intent: prompts/intent.v2.md
+  planner: prompts/planner.v2.md
+  synthesis: prompts/synthesis.v2.md
+  memory: prompts/memory.v2.md     # 对话笔记压缩；truncate 时可省略；v1 保留用于回退
+  condense: prompts/condense.v1.md # 超长消息分段要点
+  requirements: prompts/requirements.v1.md   # 全局要求即时提炼
+
+plugin_modules: []                 # 额外加载的外部插件模块
+identity_provider: gateway_headers # 入站身份：信任 Gateway 注入的请求头
+planner: llm                       # Orchestrator 决策方式（待评测，文档 9.2）
+context_strategy: summary          # 会话历史：话题笔记 + 未进笔记的原文；回退改为 truncate 并重启
+billing: http                      # 故障放行；切回 noop 可回退
+billing_capability: AI_REQUEST
+action_default_expires_in: 15m     # 待确认动作默认过期时间（待定）
+request_heartbeat_seconds: 10      # 运行中的请求多久续约一次
+request_stale_after_seconds: 60    # 多久没续约算卡死（需明显大于续约间隔）
+stale_sweep_interval_seconds: 30   # 清理任务多久巡查一次（BACKGROUND_JOBS_ENABLED 时运行）
+write_agent_reworks: 1             # 写操作被复核撤回后，能写的 Agent 最多返工几次
+trace_retention_days: 90           # 过程追溯保留天数；有人工判定的请求不清理（BACKGROUND_JOBS_ENABLED 时运行）
+
+# 对话记忆（记忆系统开发文档 10.1），只有 context_strategy: summary 用到
+memory:
+  fold_trigger: 0.8                # 白板超过额度的这个比例才压缩
+  fold_target: 0.6                 # 压到额度的这个比例以下
+  min_recent_turns: 1              # 最近几轮永不压缩
+  hard_limit_tokens: 60000         # 白板硬上限
+  segment_tokens: 8000             # 分段要点：每段原文大小
+  segment_overlap_tokens: 200      # 相邻段重叠
+  segment_summary_tokens: 1500     # 每段要点上限
+  condense_parallel: 4             # 同时压缩的段数
+  extract_requirements: true       # 每轮立即提炼全局要求
+  wait_seconds: 60                 # 回答前最多等正在进行的压缩多久
+  breaker_after: 3                 # 连续失败几次后暂停自动压缩
+  breaker_cooldown_seconds: 600    # 暂停多久
+  notes_max_tokens: 3000           # 笔记上限；压缩时为新笔记预留这么多
+  notes_share: 0.35                # 笔记最多占白板额度的比例
+  max_fold_messages: 200           # 一次最多读取的未覆盖消息数
+  repairs: 2                       # 不合格时最多重写几次
+  timeout_seconds: 60              # 一次压缩的总超时，也是标记的过期时间
+  failure_warn_after: 3            # 连续失败几次记警告
+  model_role: memory

@@ -1,0 +1,28 @@
+meta {
+  name: Unread Notification Count
+  type: http
+  seq: 15
+}
+
+get {
+  url: {{baseUrl}}/api/v1/notifications/unread-count
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{secondaryToken}}
+}
+
+script:post-response {
+  if (res.body && res.body.data && typeof res.body.data.count === 'number') {
+    bru.setEnvVar('unreadBefore', String(res.body.data.count));
+  }
+}
+
+tests {
+  test("secondary unread count is captured and at least 1", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.data.count).to.be.a("number");
+    expect(res.body.data.count).to.be.at.least(1);
+  });
+}

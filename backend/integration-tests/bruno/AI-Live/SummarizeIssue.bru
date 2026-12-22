@@ -1,0 +1,34 @@
+meta {
+  name: Summarize Issue
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/ai/issues/{{issueId}}/summarize
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+  X-User-Id: {{userId}}
+}
+
+body:json {
+  {
+    "comments": "Summarize current progress and blockers."
+  }
+}
+
+tests {
+  test("summarize issue returns 200 with content", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.code).to.equal(0);
+    expect(res.body.data.content).to.be.a("string").and.to.not.be.empty;
+  });
+}

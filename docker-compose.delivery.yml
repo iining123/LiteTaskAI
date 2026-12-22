@@ -1,0 +1,54 @@
+# Delivery overlay: the full stack of docker-compose.yml, started from prebuilt images with the
+# deployer's own passwords and keys. Use it only together with docker-compose.yml:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.delivery.yml --env-file .env.delivery \
+#     up -d --no-build --wait --wait-timeout 900
+#
+# What it changes, nothing else:
+# 1. Every password, secret and key below must be set in the env file; the dev defaults are never used.
+# 2. Every service built from this repository runs as litetask/<service>:${LITETASK_IMAGE_TAG}, the names
+#    the delivered image archive contains (the dev stack leaves the Java service images unnamed).
+# 3. Only the website (frontend), the gateway and the MinIO / MailHog consoles are reachable from the
+#    host. Databases, Redis, RabbitMQ, Nacos, Ollama and the internal services stay on the Docker network.
+# The services, their wiring and the AI setup are exactly those of the dev stack the team tested.
+
+# A fixed project name, so `docker compose ... ps/logs/down` finds the stack whatever the folder is called.
+name: litetask
+
+# Compose interpolates this block, so a missing value stops `up` and `config` with the message shown.
+x-required-settings:
+  LITETASK_IMAGE_TAG: ${LITETASK_IMAGE_TAG:?set LITETASK_IMAGE_TAG to the delivered image tag, e.g. v1.0.2}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+  AI_DATABASE_PASSWORD: ${AI_DATABASE_PASSWORD:?set AI_DATABASE_PASSWORD}
+  BILLING_DATABASE_PASSWORD: ${BILLING_DATABASE_PASSWORD:?set BILLING_DATABASE_PASSWORD}
+  REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD}
+  RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD}
+  MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD (at least 8 characters)}
+  LITETASK_JWT_SECRET: ${LITETASK_JWT_SECRET:?set LITETASK_JWT_SECRET (at least 32 bytes)}
+  DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:?set DEEPSEEK_API_KEY for the AI assistant}
+
+services:
+  postgres:
+    ports: !reset []
+  redis:
+    ports: !reset []
+  rabbitmq:
+    ports: !reset []
+  nacos:
+    ports: !reset []
+  ollama:
+    ports: !reset []
+  identity-service:
+    image: ${LITETASK_IMAGE_REGISTRY:-litetask}/identity-service:${LITETASK_IMAGE_TAG}
+    ports: !reset []
+  core-service:
+    image: ${LITETASK_IMAGE_REGISTRY:-litetask}/core-service:${LITETASK_IMAGE_TAG}
+    ports: !reset []
+  infra-service:
+    image: ${LITETASK_IMAGE_REGISTRY:-litetask}/infra-service:${LITETASK_IMAGE_TAG}
+    ports: !reset []
+  ai-service:
+    image: ${LITETASK_IMAGE_REGISTRY:-litetask}/ai-service:${LITETASK_IMAGE_TAG}
+    ports: !reset []
+  gateway-service:
+    image: ${LITETASK_IMAGE_REGISTRY:-litetask}/gateway-service:${LITETASK_IMAGE_TAG}

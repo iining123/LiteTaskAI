@@ -1,0 +1,508 @@
+name: litetask-backend-dev
+
+x-service-common: &service-common
+  restart: unless-stopped
+  build:
+    context: .
+    dockerfile: Dockerfile
+  environment: &service-env
+    TZ: ${TZ:-Australia/Sydney}
+    JAVA_OPTS: ${JAVA_OPTS:--XX:MaxRAMPercentage=75.0}
+    NACOS_SERVER_ADDR: nacos:8848
+    LITETASK_DISCOVERY_IP: ""
+    LOG_PATH: /app/logs/${SPRING_APPLICATION_NAME:-service}
+    LOG_FORMAT: ${LOG_FORMAT:-text}
+    LITETASK_SWAGGER_ENABLED: ${LITETASK_SWAGGER_ENABLED:-true}
+    LITETASK_JWT_SECRET: ${LITETASK_JWT_SECRET:-litetask_jwt_secret_key_must_be_very_long_at_least_32_bytes_long_here}
+    SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-litetask}
+    SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-litetask_dev_password}
+    SPRING_DATA_REDIS_HOST: redis
+    SPRING_DATA_REDIS_PORT: 6379
+    SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD:-litetask_redis_password}
+    SPRING_RABBITMQ_HOST: rabbitmq
+    SPRING_RABBITMQ_PORT: 5672
+    SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER:-litetask}
+    SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-litetask_dev_password}
+    SPRING_RABBITMQ_VIRTUAL_HOST: ${RABBITMQ_VHOST:-litetask_backend}
+    LITETASK_RABBITMQ_HOST: rabbitmq
+    LITETASK_RABBITMQ_PORT: 5672
+    LITETASK_RABBITMQ_USER: ${RABBITMQ_USER:-litetask}
+    LITETASK_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-litetask_dev_password}
+    LITETASK_RABBITMQ_VHOST: ${RABBITMQ_VHOST:-litetask_backend}
+    LITETASK_CORE_SERVICE_URL: http://core-service:8082
+    # Shared source-of-truth window used when stamping deleted_at/purge_after.
+    LITETASK_RETENTION_PERIOD: ${LITETASK_RETENTION_PERIOD:-P30D}
+    LITETASK_STORAGE_TYPE: ${LITETASK_STORAGE_TYPE:-minio-s3}
+    LITETASK_STORAGE_S3_ENDPOINT: ${LITETASK_STORAGE_S3_ENDPOINT:-http://minio:9000}
+    LITETASK_STORAGE_S3_REGION: ${LITETASK_STORAGE_S3_REGION:-us-east-1}
+    LITETASK_STORAGE_S3_ACCESS_KEY: ${LITETASK_STORAGE_S3_ACCESS_KEY:-${MINIO_ROOT_USER:-litetask_minio}}
+    LITETASK_STORAGE_S3_SECRET_KEY: ${LITETASK_STORAGE_S3_SECRET_KEY:-${MINIO_ROOT_PASSWORD:-litetask_minio_password}}
+    # Browser-facing object-store URL for presigned download links; blank streams downloads
+    # through infra-service (minio:9000 is not reachable from a browser).
+    LITETASK_STORAGE_S3_PUBLIC_ENDPOINT: ${LITETASK_STORAGE_S3_PUBLIC_ENDPOINT:-}
+    LITETASK_AI_PROVIDER: ${LITETASK_AI_PROVIDER:-ollama}
+    LITETASK_AI_PROFILE: ${LITETASK_AI_PROFILE:-ollama-local}
+    LITETASK_AI_MODEL_CHAT: ${LITETASK_AI_MODEL_CHAT:-ollama}
+    LITETASK_AI_MODEL_EMBEDDING: ${LITETASK_AI_MODEL_EMBEDDING:-ollama}
+    LITETASK_AI_BASE_URL: ${LITETASK_AI_BASE_URL:-http://ollama:11434/v1}
+    LITETASK_AI_COMPLETIONS_PATH: ${LITETASK_AI_COMPLETIONS_PATH:-/v1/chat/completions}
+    LITETASK_AI_EMBEDDINGS_PATH: ${LITETASK_AI_EMBEDDINGS_PATH:-/v1/embeddings}
+    LITETASK_OLLAMA_BASE_URL: ${LITETASK_OLLAMA_BASE_URL:-http://ollama:11434}
+    LITETASK_AI_API_KEY: ${LITETASK_AI_API_KEY:-dummy-key}
+    LITETASK_AI_CHAT_MODEL: ${LITETASK_AI_CHAT_MODEL:-gemma4-e2b-128k}
+    LITETASK_AI_EMBEDDING_MODEL: ${LITETASK_AI_EMBEDDING_MODEL:-nomic-embed-text}
+    LITETASK_AI_EMBEDDING_DIMENSIONS: ${LITETASK_AI_EMBEDDING_DIMENSIONS:-768}
+  volumes:
+    - ./logs/docker/dev:/app/logs
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+    rabbitmq:
+      condition: service_healthy
+    nacos:
+      condition: service_healthy
+  networks:
+    - litetask-backend-net
+
+services:
+  postgres:
+    image: pgvector/pgvector:${POSTGRES_IMAGE_TAG:-pg16}
+    container_name: litetask-dev-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-litetask_backend}
+      POSTGRES_USER: ${POSTGRES_USER:-litetask}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-litetask_dev_password}
+      AI_DATABASE_USER: ${AI_DATABASE_USER:-litetask_ai}
+      AI_DATABASE_PASSWORD: ${AI_DATABASE_PASSWORD:-litetask_ai_dev_password}
+      BILLING_DATABASE_USER: ${BILLING_DATABASE_USER:-litetask_billing}
+      BILLING_DATABASE_PASSWORD: ${BILLING_DATABASE_PASSWORD:-litetask_billing_dev_password}
+      TZ: ${TZ:-Australia/Sydney}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - ./infra/data/postgres:/var/lib/postgresql/data
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # The temporary server for init scripts only listens on a Unix socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 180s
+    networks:
+      - litetask-backend-net
+
+  redis:
+    image: redis:${REDIS_IMAGE_TAG:-8-alpine}
+    container_name: litetask-dev-redis
+    restart: unless-stopped
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --requirepass
+      - ${REDIS_PASSWORD:-litetask_redis_password}
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - ./infra/data/redis:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$${REDIS_PASSWORD:-litetask_redis_password}\" ping | grep PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-litetask_redis_password}
+      TZ: ${TZ:-Australia/Sydney}
+    networks:
+      - litetask-backend-net
+
+  rabbitmq:
+    image: rabbitmq:${RABBITMQ_IMAGE_TAG:-4-management}
+    container_name: litetask-dev-rabbitmq
+    restart: unless-stopped
+    hostname: litetask-dev-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-litetask}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-litetask_dev_password}
+      RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_VHOST:-litetask_backend}
+      TZ: ${TZ:-Australia/Sydney}
+    ports:
+      - "${RABBITMQ_PORT:-5672}:5672"
+      - "${RABBITMQ_MANAGEMENT_PORT:-15672}:15672"
+    volumes:
+      - ./infra/data/rabbitmq:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    networks:
+      - litetask-backend-net
+
+  nacos:
+    image: nacos/nacos-server:${NACOS_IMAGE_TAG:-v2.3.2}
+    container_name: litetask-dev-nacos
+    restart: unless-stopped
+    environment:
+      MODE: standalone
+      JVM_XMS: ${NACOS_JVM_XMS:-256m}
+      JVM_XMX: ${NACOS_JVM_XMX:-512m}
+      JVM_XMN: ${NACOS_JVM_XMN:-128m}
+      TZ: ${TZ:-Australia/Sydney}
+    ports:
+      - "${NACOS_PORT:-8848}:8848"
+      - "${NACOS_GRPC_PORT:-9848}:9848"
+      - "${NACOS_RAFT_PORT:-9849}:9849"
+    volumes:
+      - ./infra/data/nacos/data:/home/nacos/data
+      - ./infra/data/nacos/logs:/home/nacos/logs
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8848/nacos/v1/console/health/readiness"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    networks:
+      - litetask-backend-net
+
+  minio:
+    image: elestio/minio:${MINIO_IMAGE_TAG:-latest}
+    container_name: litetask-dev-minio
+    restart: unless-stopped
+    command: server /data --address ":9000" --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-litetask_minio}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-litetask_minio_password}
+      TZ: ${TZ:-Australia/Sydney}
+    ports:
+      - "${MINIO_API_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - ./infra/data/minio:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+    networks:
+      - litetask-backend-net
+
+  mailhog:
+    image: mailhog/mailhog:${MAILHOG_IMAGE_TAG:-v1.0.1}
+    container_name: litetask-dev-mailhog
+    restart: unless-stopped
+    ports:
+      - "${MAILHOG_SMTP_PORT:-1025}:1025"
+      - "${MAILHOG_WEB_PORT:-8025}:8025"
+    networks:
+      - litetask-backend-net
+
+  ollama:
+    image: ollama/ollama:${OLLAMA_IMAGE_TAG:-latest}
+    container_name: litetask-dev-ollama
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Australia/Sydney}
+      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-10m}
+      OLLAMA_FLASH_ATTENTION: ${OLLAMA_FLASH_ATTENTION:-true}
+      OLLAMA_KV_CACHE_TYPE: ${OLLAMA_KV_CACHE_TYPE:-q8_0}
+      OLLAMA_NUM_PARALLEL: ${OLLAMA_NUM_PARALLEL:-1}
+    ports:
+      - "${OLLAMA_PORT:-11434}:11434"
+    volumes:
+      - ./infra/data/ollama:/root/.ollama
+      - ./infra/ollama:/ollama:ro
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list >/dev/null 2>&1 || wget -qO- http://localhost:11434/api/tags >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    networks:
+      - litetask-backend-net
+
+  ollama-init:
+    image: ollama/ollama:${OLLAMA_IMAGE_TAG:-latest}
+    container_name: litetask-dev-ollama-init
+    restart: "no"
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      LITETASK_AI_CHAT_MODEL: ${LITETASK_AI_CHAT_MODEL:-gemma4-e2b-128k}
+      LITETASK_AI_EMBEDDING_MODEL: ${LITETASK_AI_EMBEDDING_MODEL:-nomic-embed-text}
+      OLLAMA_SKIP_PULL: ${OLLAMA_SKIP_PULL:-false}
+    entrypoint: ["/bin/sh", "/ollama/init-models.sh"]
+    volumes:
+      - ./infra/ollama:/ollama:ro
+    networks:
+      - litetask-backend-net
+
+  identity-service:
+    <<: *service-common
+    container_name: litetask-dev-identity-service
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_NAME: identity-service
+    environment:
+      <<: *service-env
+      SPRING_APPLICATION_NAME: identity-service
+      LOG_PATH: /app/logs/identity-service
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-litetask_backend}?currentSchema=identity
+    ports:
+      - "${IDENTITY_SERVICE_PORT:-8081}:8081"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8081/actuator/health >/dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 45s
+
+  core-service:
+    <<: *service-common
+    container_name: litetask-dev-core-service
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_NAME: core-service
+    environment:
+      <<: *service-env
+      SPRING_APPLICATION_NAME: core-service
+      LOG_PATH: /app/logs/core-service
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-litetask_backend}?currentSchema=core&stringtype=unspecified
+      LITETASK_RETENTION_PURGE_ENABLED: ${LITETASK_RETENTION_PURGE_ENABLED:-true}
+      # Keep the safe first-deploy posture. Set false only after reviewing the dry-run backlog.
+      LITETASK_RETENTION_PURGE_DRY_RUN: ${LITETASK_RETENTION_PURGE_DRY_RUN:-true}
+      LITETASK_RETENTION_PURGE_CRON: "${LITETASK_RETENTION_PURGE_CRON:-0 17 3 * * *}"
+      LITETASK_RETENTION_PURGE_ZONE: ${LITETASK_RETENTION_PURGE_ZONE:-UTC}
+      LITETASK_RETENTION_PURGE_BATCH_SIZE: ${LITETASK_RETENTION_PURGE_BATCH_SIZE:-100}
+      LITETASK_RETENTION_PURGE_MAX_BATCHES: ${LITETASK_RETENTION_PURGE_MAX_BATCHES:-20}
+    ports:
+      - "${CORE_SERVICE_PORT:-8082}:8082"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8082/actuator/health >/dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 45s
+
+  infra-service:
+    <<: *service-common
+    container_name: litetask-dev-infra-service
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_NAME: infra-service
+    environment:
+      <<: *service-env
+      SPRING_APPLICATION_NAME: infra-service
+      LOG_PATH: /app/logs/infra-service
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-litetask_backend}?currentSchema=infra&stringtype=unspecified
+      SPRING_MAIL_HOST: mailhog
+      SPRING_MAIL_PORT: 1025
+      LITETASK_CORE_SERVICE_URL: http://core-service:8082
+      # Enable only after Core purge has been enabled and its dry-run backlog reviewed.
+      LITETASK_RETENTION_OBJECT_CLEANUP_ENABLED: ${LITETASK_RETENTION_OBJECT_CLEANUP_ENABLED:-false}
+      LITETASK_RETENTION_OBJECT_CLEANUP_DELAY_MS: ${LITETASK_RETENTION_OBJECT_CLEANUP_DELAY_MS:-30000}
+      LITETASK_RETENTION_OBJECT_CLEANUP_BATCH_SIZE: ${LITETASK_RETENTION_OBJECT_CLEANUP_BATCH_SIZE:-50}
+      LITETASK_RETENTION_OBJECT_CLEANUP_MAX_RETRIES: ${LITETASK_RETENTION_OBJECT_CLEANUP_MAX_RETRIES:-10}
+      LITETASK_RETENTION_OBJECT_CLEANUP_LEASE_DURATION: ${LITETASK_RETENTION_OBJECT_CLEANUP_LEASE_DURATION:-PT5M}
+      LITETASK_RETENTION_OBJECT_CLEANUP_BACKOFF_BASE_MS: ${LITETASK_RETENTION_OBJECT_CLEANUP_BACKOFF_BASE_MS:-30000}
+      LITETASK_RETENTION_OBJECT_CLEANUP_BACKOFF_MAX_MS: ${LITETASK_RETENTION_OBJECT_CLEANUP_BACKOFF_MAX_MS:-3600000}
+      LITETASK_RETENTION_OBJECT_CLEANUP_MAX_BATCHES_PER_RUN: ${LITETASK_RETENTION_OBJECT_CLEANUP_MAX_BATCHES_PER_RUN:-4}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      nacos:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      mailhog:
+        condition: service_started
+    ports:
+      - "${INFRA_SERVICE_PORT:-8083}:8083"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8083/actuator/health >/dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 45s
+
+  ai-service:
+    <<: *service-common
+    container_name: litetask-dev-ai-service
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_NAME: ai-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      nacos:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+      ollama-init:
+        condition: service_completed_successfully
+    environment:
+      <<: *service-env
+      SPRING_APPLICATION_NAME: ai-service
+      LOG_PATH: /app/logs/ai-service
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-litetask_backend}?currentSchema=ai,public&stringtype=unspecified
+      LITETASK_CORE_SERVICE_URL: http://core-service:8082
+      # ai-service checks document visibility with infra-service before returning search results.
+      # Its default, http://localhost:8083, points at the ai-service container itself.
+      LITETASK_INFRA_SERVICE_URL: http://infra-service:8083
+      LITETASK_AI_RAG_INDEX_JOB_TTL: ${LITETASK_AI_RAG_INDEX_JOB_TTL:-P30D}
+      LITETASK_AI_RAG_LIFECYCLE_STATE_TTL: ${LITETASK_AI_RAG_LIFECYCLE_STATE_TTL:-P90D}
+      LITETASK_AI_RAG_OPERATIONS_CLEANUP_DELAY_MS: ${LITETASK_AI_RAG_OPERATIONS_CLEANUP_DELAY_MS:-3600000}
+      LITETASK_AI_RAG_OPERATIONS_CLEANUP_BATCH_SIZE: ${LITETASK_AI_RAG_OPERATIONS_CLEANUP_BATCH_SIZE:-500}
+      LITETASK_AI_RAG_OPERATIONS_CLEANUP_MAX_BATCHES: ${LITETASK_AI_RAG_OPERATIONS_CLEANUP_MAX_BATCHES:-20}
+    ports:
+      - "${AI_SERVICE_PORT:-8084}:8084"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8084/actuator/health >/dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 45s
+
+  ai-orchestrator:
+    image: ${LITETASK_IMAGE_REGISTRY:-litetask}/ai-orchestrator:${LITETASK_IMAGE_TAG:-latest}
+    restart: unless-stopped
+    build:
+      context: ./ai-orchestrator
+      dockerfile: Dockerfile
+    environment:
+      TZ: ${TZ:-Australia/Sydney}
+      CONFIG_DIR: /app/config
+      DATABASE_URL: ${AI_DATABASE_URL:-postgresql+asyncpg://${AI_DATABASE_USER:-litetask_ai}:${AI_DATABASE_PASSWORD:-litetask_ai_dev_password}@postgres:5432/litetask_ai}
+      REDIS_URL: ${AI_REDIS_URL:-redis://:${REDIS_PASSWORD:-litetask_redis_password}@redis:6379/0}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      # Usage events for billing go through the outbox to RabbitMQ (billing spec 10).
+      RABBITMQ_URL: ${AI_RABBITMQ_URL:-amqp://${RABBITMQ_USER:-litetask}:${RABBITMQ_PASSWORD:-litetask_dev_password}@rabbitmq:5672/${RABBITMQ_VHOST:-litetask_backend}}
+      MQ_ENABLED: ${AI_MQ_ENABLED:-true}
+      NACOS_ENABLED: "false"
+      BACKGROUND_JOBS_ENABLED: "true"
+    volumes:
+      - ./ai-orchestrator/config:/app/config:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      core-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json, urllib.request; r = json.load(urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)); assert r.get('status') == 'UP'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    networks:
+      - litetask-backend-net
+
+  billing-service:
+    image: ${LITETASK_IMAGE_REGISTRY:-litetask}/billing-service:${LITETASK_IMAGE_TAG:-latest}
+    restart: unless-stopped
+    build:
+      context: ./billing-service
+      dockerfile: Dockerfile
+    environment:
+      TZ: ${TZ:-Australia/Sydney}
+      DATABASE_URL: ${BILLING_DATABASE_URL:-postgresql+asyncpg://${BILLING_DATABASE_USER:-litetask_billing}:${BILLING_DATABASE_PASSWORD:-litetask_billing_dev_password}@postgres:5432/litetask_billing}
+      REDIS_URL: ${BILLING_REDIS_URL:-redis://:${REDIS_PASSWORD:-litetask_redis_password}@redis:6379/0}
+      RABBITMQ_URL: ${BILLING_RABBITMQ_URL:-amqp://${RABBITMQ_USER:-litetask}:${RABBITMQ_PASSWORD:-litetask_dev_password}@rabbitmq:5672/${RABBITMQ_VHOST:-litetask_backend}}
+      CORE_SERVICE_URL: ${BILLING_CORE_SERVICE_URL:-http://core-service:8082}
+      ORCHESTRATOR_URL: ${BILLING_ORCHESTRATOR_URL:-http://ai-orchestrator:8000}
+      POLICY_SOURCE: ${BILLING_POLICY_SOURCE:-file}
+      POLICY_FILE: /app/config/billing.yaml
+      POLICY_SNAPSHOT_PATH: /app/state/billing.snapshot.yaml
+      NACOS_SERVER_ADDR: ${BILLING_NACOS_SERVER_ADDR:-nacos:8848}
+      NACOS_USERNAME: ${BILLING_NACOS_USERNAME:-}
+      NACOS_PASSWORD: ${BILLING_NACOS_PASSWORD:-}
+    volumes:
+      - ./billing-service/config:/app/config:ro
+      - billing-policy-state:/app/state
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json, urllib.request; r = json.load(urllib.request.urlopen('http://127.0.0.1:8085/health', timeout=4)); assert r.get('status') == 'ok'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    networks:
+      - litetask-backend-net
+
+  gateway-service:
+    <<: *service-common
+    container_name: litetask-dev-gateway-service
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_NAME: gateway-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      nacos:
+        condition: service_healthy
+      identity-service:
+        condition: service_healthy
+      core-service:
+        condition: service_healthy
+      infra-service:
+        condition: service_healthy
+      ai-service:
+        condition: service_healthy
+    environment:
+      <<: *service-env
+      SPRING_APPLICATION_NAME: gateway-service
+      LOG_PATH: /app/logs/gateway-service
+    ports:
+      - "${GATEWAY_SERVICE_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health >/dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 45s
+
+volumes:
+  billing-policy-state:
+
+networks:
+  litetask-backend-net:
+    name: litetask-backend-dev-net
+    driver: bridge

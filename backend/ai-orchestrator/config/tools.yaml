@@ -1,0 +1,181 @@
+# Tool 登记（文档 4.4）。新增业务能力 = 在这里加一条 + schemas/tools/ 下加输入 schema + 加进某个 Agent 的白名单。
+# 路径和 query 里的 {projectId} {workspaceId} {userId} 来自请求上下文，LLM 无法改写；其余占位符来自 LLM 生成的参数。
+# demo 的接口统一包在 ApiResponse 里，分页结果在 data.items。
+# 任务链接：demo 没有任务详情路由，前端需支持 /projects/{projectId}/board?issue={id} 打开任务弹窗。
+
+# ---------------- READ ----------------
+
+- id: get_project
+  type: READ
+  description: Read basic information about the current project
+  request: { service: core-service, method: GET, path: "/api/v1/projects/{projectId}" }
+  input_schema: schemas/tools/get_project.json
+  response: { data_path: data, max_chars: 4000 }
+  display: Reading project info
+
+- id: list_tasks
+  type: READ
+  description: List current project tasks, filtering by state, assignee, priority, keyword or due date
+  request:
+    service: core-service
+    method: GET
+    path: "/api/v1/projects/{projectId}/issues"
+    query:
+      page: 1
+      size: 50
+      stateId: "{stateId}"
+      assigneeId: "{assigneeId}"
+      priority: "{priority}"
+      keyword: "{keyword}"
+      dueBefore: "{dueBefore}"
+      dueAfter: "{dueAfter}"
+  input_schema: schemas/tools/list_tasks.json
+  response:
+    data_path: data.items
+    keep_fields: [id, title, state.name, state.category, priority, assignees, dueDate, updatedAt]  # 不给任务号：对用户只用任务名称（记忆系统文档 3.7）
+    max_items: 50
+  citation: { kind: TASK, id: id, title: title, link: "/projects/{projectId}/board?issue={id}" }
+  display: Reading project tasks
+
+- id: get_task
+  type: READ
+  description: Read details of a task
+  request: { service: core-service, method: GET, path: "/api/v1/issues/{issueId}" }
+  input_schema: schemas/tools/get_task.json
+  response: { data_path: data, max_chars: 6000 }
+  citation: { kind: TASK, id: id, title: title, link: "/projects/{projectId}/board?issue={id}" }
+  display: Reading task details
+
+- id: get_task_activities
+  type: READ
+  description: Read task activity history, including state, assignee and due-date changes
+  request:
+    service: core-service
+    method: GET
+    path: "/api/v1/issues/{issueId}/activities"
+    query: { page: 1, size: 50 }
+  input_schema: schemas/tools/get_task_activities.json
+  response: { data_path: data.items, max_items: 50 }
+  display: Reading task history
+
+- id: list_comments
+  type: READ
+  description: Read task comments to identify blockers and risks
+  request:
+    service: core-service
+    method: GET
+    path: "/api/v1/issues/{issueId}/comments"
+    query: { page: 1, size: 50 }
+  input_schema: schemas/tools/list_comments.json
+  response: { data_path: data.items, max_items: 50 }
+  citation: { kind: COMMENT, id: id, title: content, link: "/projects/{projectId}/board?issue={issueId}" }
+  display: Reading task comments
+
+- id: list_project_members
+  type: READ
+  description: List project members and roles to identify owners and assignees
+  request:
+    service: core-service
+    method: GET
+    path: "/api/v1/projects/{projectId}/members"
+    query: { page: 1, size: 100, keyword: "{keyword}" }
+  input_schema: schemas/tools/list_project_members.json
+  response: { data_path: data.items, max_items: 100 }
+  display: Reading project members
+
+- id: list_issue_states
+  type: READ
+  description: List project task state definitions and their IDs
+  request: { service: core-service, method: GET, path: "/api/v1/projects/{projectId}/issue-states" }
+  input_schema: schemas/tools/list_issue_states.json
+  response: { data_path: data }
+  display: Reading task states
+
+- id: list_documents
+  type: READ
+  description: List project documents
+  request:
+    service: infra-service
+    method: GET
+    path: "/api/v1/projects/{projectId}/documents"
+    query: { pageNum: 1, pageSize: 50 }
+  input_schema: schemas/tools/list_documents.json
+  response: { data_path: data.items, max_items: 50 }
+  display: Reading project documents
+
+- id: ask_project_documents
+  timeout_ms: 20000
+  retries: 0
+  max_calls_per_run: 1
+  type: READ
+  description: Retrieve original passages and sources from current project documents, tasks and comments
+  request:
+    service: ai-service
+    method: POST
+    path: "/api/v1/ai/projects/{projectId}/retrieve"
+    body_fields: [question, topK]
+  # Retrieval only: return scoped original chunks; the agent generates the answer once.
+  input_schema: schemas/tools/ask_project_documents.json
+  response: { data_path: data, max_chars: 12000 }
+  citation:
+    items_path: sources
+    id: sourceId
+    title: title
+    kind: DOCUMENT
+    link: "/projects/{projectId}/overview"
+    kind_field: sourceType
+    kinds:
+      DOCUMENT: { kind: DOCUMENT, link: "/projects/{projectId}/documents/{id}" }
+      ISSUE: { kind: TASK, link: "/projects/{projectId}/board?issue={id}" }
+      COMMENT: { kind: COMMENT, link: "/projects/{projectId}/board" }
+  display: Searching project documents
+
+# ---------------- WRITE：一律先生成待确认动作，用户确认后才执行 ----------------
+
+- id: create_task
+  type: WRITE
+  description: Prepare a task creation proposal in the current project; requires user confirmation
+  request: { service: core-service, method: POST, path: "/api/v1/projects/{projectId}/issues" }
+  input_schema: schemas/tools/create_task.json
+  confirm_by: SELF
+  editable_fields: [title, description, priority, assigneeIds, dueDate]
+  display: 'Preparing to create task "{title}"'
+  confirm: 'Create task "{title}"'
+
+- id: update_task_state
+  type: WRITE
+  description: Prepare a task state change; requires user confirmation
+  request:
+    service: core-service
+    method: PATCH
+    path: "/api/v1/issues/{issueId}/state"
+    body_fields: [stateId]
+  input_schema: schemas/tools/update_task_state.json
+  display: Preparing to change task state
+  confirm: 'Change task state to "{stateName}"'
+
+- id: update_task_assignees
+  type: WRITE
+  description: Prepare a replacement task assignee list; requires user confirmation
+  request:
+    service: core-service
+    method: PATCH
+    path: "/api/v1/issues/{issueId}/assignees"
+    body_fields: [assigneeIds]
+  input_schema: schemas/tools/update_task_assignees.json
+  editable_fields: [assigneeIds]
+  display: Preparing to change task assignees
+  confirm: 'Change task assignees to {assigneeNames}'
+
+- id: add_comment
+  type: WRITE
+  description: Prepare a task comment; requires user confirmation
+  request:
+    service: core-service
+    method: POST
+    path: "/api/v1/issues/{issueId}/comments"
+    body_fields: [content]
+  input_schema: schemas/tools/add_comment.json
+  editable_fields: [content]
+  display: Preparing to post a comment
+  confirm: Post a comment on the task

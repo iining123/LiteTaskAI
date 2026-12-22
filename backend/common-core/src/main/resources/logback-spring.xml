@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration scan="true" scanPeriod="30 seconds">
+
+    <springProperty scope="context" name="APP_NAME" source="spring.application.name" defaultValue="litetask-service"/>
+    <springProperty scope="context" name="LOG_PATH" source="logging.file.path" defaultValue="./logs/${APP_NAME}"/>
+    <springProperty scope="context" name="LOG_FORMAT" source="litetask.logging.log-format" defaultValue="text"/>
+
+    <property name="CONSOLE_LOG_PATTERN" value="[%d{yyyy-MM-dd HH:mm:ss.SSS}] [%level] [${APP_NAME}] [traceId=%X{traceId:-}] [userId=%X{userId:-}] [%thread] %logger{36} - %msg%n"/>
+    <property name="FILE_LOG_PATTERN" value="[%d{yyyy-MM-dd HH:mm:ss.SSS}] [%level] [${APP_NAME}] [traceId=%X{traceId:-}] [userId=%X{userId:-}] [%thread] %logger{64} - %msg%n"/>
+
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>${CONSOLE_LOG_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <appender name="APPLICATION_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_PATH}/application.log</file>
+        <encoder>
+            <pattern>${FILE_LOG_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_PATH}/archived/application.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+            <maxFileSize>50MB</maxFileSize>
+            <maxHistory>14</maxHistory>
+            <totalSizeCap>500MB</totalSizeCap>
+        </rollingPolicy>
+    </appender>
+
+    <appender name="ERROR_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_PATH}/error.log</file>
+        <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+            <level>ERROR</level>
+        </filter>
+        <encoder>
+            <pattern>${FILE_LOG_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_PATH}/archived/error.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+            <maxFileSize>20MB</maxFileSize>
+            <maxHistory>30</maxHistory>
+            <totalSizeCap>300MB</totalSizeCap>
+        </rollingPolicy>
+    </appender>
+
+    <appender name="LOGSTASH_JSON" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_PATH}/application-json.log</file>
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <customFields>{"service":"${APP_NAME}"}</customFields>
+            <includeMdc>true</includeMdc>
+        </encoder>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_PATH}/archived/application-json.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+            <maxFileSize>50MB</maxFileSize>
+            <maxHistory>14</maxHistory>
+            <totalSizeCap>500MB</totalSizeCap>
+        </rollingPolicy>
+    </appender>
+
+    <springProfile name="local,dev">
+        <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+            <appender-ref ref="APPLICATION_FILE"/>
+            <appender-ref ref="ERROR_FILE"/>
+        </root>
+        <logger name="com.litetask" level="DEBUG"/>
+        <!--
+            Nacos client logs harmless shutdown-order races as ERROR:
+              - `NotifyCenter - Event listener exception : InterruptedException` once per
+                internal publisher thread interrupted by NotifyCenter.shutdown(); and
+              - `NacosGracefulShutdownDelegate - Error occurred ... NullPointerException:
+                Cannot read field "sharePublisher" because "NotifyCenter.INSTANCE" is null`
+                from NacosServiceRegistry.close() being invoked *after* NotifyCenter has
+                already nulled INSTANCE. By that point de-registration already finished
+                successfully (the "De-registration finished" INFO line one row above the
+                error is the canonical proof).
+            Both are spurious by Nacos client design and the registration loggers
+            (com.alibaba.cloud.nacos.* generally and com.alibaba.nacos.client.*) keep their
+            normal level so a real registration failure is still loud.
+        -->
+        <logger name="com.alibaba.nacos.common.notify" level="OFF"/>
+        <logger name="com.alibaba.cloud.nacos.registry.NacosGracefulShutdownDelegate" level="OFF"/>
+    </springProfile>
+
+    <springProfile name="prod,json-logs">
+        <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+            <appender-ref ref="APPLICATION_FILE"/>
+            <appender-ref ref="ERROR_FILE"/>
+            <appender-ref ref="LOGSTASH_JSON"/>
+        </root>
+        <logger name="com.litetask" level="DEBUG"/>
+        <logger name="com.alibaba.nacos.common.notify" level="OFF"/>
+        <logger name="com.alibaba.cloud.nacos.registry.NacosGracefulShutdownDelegate" level="OFF"/>
+    </springProfile>
+
+    <springProfile name="!local &amp; !dev &amp; !prod &amp; !json-logs">
+        <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+            <appender-ref ref="APPLICATION_FILE"/>
+            <appender-ref ref="ERROR_FILE"/>
+        </root>
+        <logger name="com.litetask" level="DEBUG"/>
+        <logger name="com.alibaba.nacos.common.notify" level="OFF"/>
+        <logger name="com.alibaba.cloud.nacos.registry.NacosGracefulShutdownDelegate" level="OFF"/>
+    </springProfile>
+
+</configuration>

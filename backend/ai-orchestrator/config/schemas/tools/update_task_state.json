@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "issueId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Task ID"
+    },
+    "stateId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Target state ID"
+    },
+    "stateName": {
+      "type": "string",
+      "description": "Target state name for confirmation text only; not sent to the business API"
+    }
+  },
+  "required": [
+    "issueId",
+    "stateId",
+    "stateName"
+  ],
+  "additionalProperties": false
+}

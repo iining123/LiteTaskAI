@@ -1,0 +1,35 @@
+meta {
+  name: Create State Missing Category
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/v1/projects/{{projectId}}/issue-states
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "name": "INVALID_STATE"
+  }
+}
+
+tests {
+  test("missing state category is rejected with 400", function () {
+    expect(res.status).to.equal(400);
+    expect(res.body).to.be.an("object");
+    expect(res.body.code).to.equal(400);
+    expect(res.body.message).to.be.a("string").and.to.not.be.empty;
+    expect(res.body.traceId).to.be.a("string").and.to.not.be.empty;
+  });
+}

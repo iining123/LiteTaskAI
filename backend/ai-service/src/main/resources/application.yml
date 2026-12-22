@@ -1,0 +1,212 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: ai-service
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+        # On a WSL2 / multi-NIC host Nacos auto-detection picks an unreachable IP
+        # (e.g. the host-only 172.x or a stale 10.255.255.254). Pin the registration
+        # IP via LITETASK_DISCOVERY_IP so the Gateway can actually reach the instance.
+        # Leave empty in single-NIC environments to keep auto-detection.
+        ip: ${LITETASK_DISCOVERY_IP:127.0.0.1}
+  datasource:
+    # currentSchema must list BOTH `ai` (Flyway history table + ai-service default schema) AND
+    # `public`. The pgvector `vector` type is installed into `public` by the vector extension, and
+    # the JDBC `currentSchema` param REPLACES (not appends to) the session search_path — so
+    # `currentSchema=ai` alone makes `vector` invisible and Flyway V2__rag_init.sql fails at
+    # `embedding VECTOR(768)` with "type vector does not exist". Listing `ai,public` keeps `ai`
+    # first while keeping the vector type reachable. RagPgVectorIntegrationTest derives its
+    # currentSchema from this line so a regression here fails the test instead of being masked.
+    url: jdbc:postgresql://localhost:5432/litetask_backend?currentSchema=ai,public&stringtype=unspecified
+    username: litetask
+    password: litetask_dev_password
+    driver-class-name: org.postgresql.Driver
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: litetask_redis_password
+  flyway:
+    enabled: true
+    schemas: ai
+    table: flyway_schema_history
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+  ai:
+    # Both spring-ai-starter-model-openai and spring-ai-starter-model-ollama are on the
+    # classpath and BOTH default to matchIfMissing=true on spring.ai.model.chat. Without
+    # an explicit selector Spring would create two ChatModel beans and fail with
+    # NoUniqueBeanDefinitionException. The legacy/default profile remains Ollama-compatible;
+    # M14's dev profile overrides chat to OpenAI-compatible. Tests may pin this selector.
+    model:
+      chat: ${LITETASK_AI_MODEL_CHAT:ollama}
+      embedding: ${LITETASK_AI_MODEL_EMBEDDING:ollama}
+    openai:
+      # The OpenAI starter is also used to talk to OpenAI-compatible endpoints
+      # such as Ollama (http://localhost:11434/v1) or LM Studio.
+      api-key: ${LITETASK_AI_API_KEY:dummy-key}
+      base-url: ${LITETASK_AI_BASE_URL:http://localhost:11434/v1}
+      chat:
+        # Override both fields for OpenAI-compatible third-party providers whose
+        # API prefix differs from the official /v1 route.
+        completions-path: ${LITETASK_AI_COMPLETIONS_PATH:/v1/chat/completions}
+        options:
+          model: ${LITETASK_AI_CHAT_MODEL:gemma4-e2b-128k}
+          temperature: 0.4
+          max-tokens: ${LITETASK_AI_MAX_OUTPUT_TOKENS:4096}
+      # 768-dim embedding model for RAG (matches rag_records.embedding VECTOR(768)).
+      embedding:
+        embeddings-path: ${LITETASK_AI_EMBEDDINGS_PATH:/v1/embeddings}
+        options:
+          model: ${LITETASK_AI_EMBEDDING_MODEL:nomic-embed-text}
+          # OpenAI text-embedding-3 models default to a larger vector. Request 768
+          # explicitly so they remain compatible with the existing pgvector schema.
+          dimensions: ${LITETASK_AI_EMBEDDING_DIMENSIONS:768}
+    # Ollama starter is the default local provider for M13. It only becomes active when
+    # spring.ai.model.chat=ollama; the URL below is still required because OllamaApi
+    # eagerly validates baseUrl at bean construction time.
+    ollama:
+      base-url: ${LITETASK_OLLAMA_BASE_URL:http://localhost:11434}
+      chat:
+        options:
+          model: ${LITETASK_AI_CHAT_MODEL:gemma4-e2b-128k}
+          num-ctx: ${LITETASK_AI_CONTEXT_WINDOW:131072}
+          num-predict: ${LITETASK_AI_MAX_OUTPUT_TOKENS:4096}
+      # Ollama embedding model — only active when spring.ai.model.embedding=ollama.
+      embedding:
+        options:
+          model: ${LITETASK_AI_EMBEDDING_MODEL:nomic-embed-text}
+    # M12 RAG vector store. The rag.rag_records table is created by Flyway (V2__rag_init.sql),
+    # so we disable schema-management-side table creation here and only point the store at it.
+    vectorstore:
+      pgvector:
+        index-type: hnsw
+        distance-type: cosine_distance
+        dimensions: 768
+        schema-name: rag
+        table-name: rag_records
+        schema-validation: false
+        max-document-batch-size: 100
+  rabbitmq:
+    host: ${LITETASK_RABBITMQ_HOST:localhost}
+    port: ${LITETASK_RABBITMQ_PORT:5672}
+    username: ${LITETASK_RABBITMQ_USER:litetask}
+    password: ${LITETASK_RABBITMQ_PASSWORD:litetask_dev_password}
+    virtual-host: ${LITETASK_RABBITMQ_VHOST:litetask_backend}
+    listener:
+      simple:
+        # Acknowledge per-message so the retry/DLQ advice chain controls redelivery.
+        acknowledge-mode: auto
+
+springdoc:
+  api-docs:
+    enabled: ${LITETASK_SWAGGER_ENABLED:true}
+  swagger-ui:
+    enabled: ${LITETASK_SWAGGER_ENABLED:true}
+
+mybatis-plus:
+  type-aliases-package: com.litetask.ai.domain
+  configuration:
+    map-underline-to-camel-case: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: 'health,info'
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  file:
+    path: ${LOG_PATH:./logs/${spring.application.name}}
+  level:
+    root: INFO
+    com.litetask: DEBUG
+    # Suppress MyBatis-Plus mapper SQL parameter logging — at DEBUG it would print AI message bodies
+    # (prompts + model responses), RAG chunk text and conversation contents as bound parameters,
+    # violating the logging redaction rules in CLAUDE.md §4. Keep these at INFO regardless of the
+    # broader com.litetask level.
+    com.litetask.ai.infrastructure.mapper: INFO
+    com.litetask.ai.rag.infrastructure: INFO
+    org.springframework.web: INFO
+    org.springframework.security: INFO
+    org.springframework.amqp: INFO
+    org.springframework.ai: INFO
+
+litetask:
+  logging:
+    request-log-enabled: true
+    mask-sensitive-fields: true
+    log-request-body: false
+    max-request-body-log-length: 0
+    async-mdc-enabled: true
+    log-format: ${LOG_FORMAT:text}
+  openapi:
+    title: LiteTask AI Service API
+    description: AI assistant and automation APIs.
+    version: ${LITETASK_API_VERSION:1.0.0}
+  ai:
+    provider: ${LITETASK_AI_PROVIDER:ollama}
+    base-url: ${LITETASK_AI_BASE_URL:http://localhost:11434/v1}
+    chat-model: ${LITETASK_AI_CHAT_MODEL:gemma4-e2b-128k}
+    embedding-model: ${LITETASK_AI_EMBEDDING_MODEL:nomic-embed-text}
+    context-window: ${LITETASK_AI_CONTEXT_WINDOW:131072}
+    daily-quota-per-user: ${LITETASK_AI_DAILY_QUOTA:200}
+    max-output-tokens: ${LITETASK_AI_MAX_OUTPUT_TOKENS:4096}
+    timeout: ${LITETASK_AI_TIMEOUT:180s}
+    provider-config:
+      active-profile: ${LITETASK_AI_PROFILE:ollama-local}
+      read-timeout: ${LITETASK_AI_READ_TIMEOUT:180s}
+      connect-timeout: ${LITETASK_AI_CONNECT_TIMEOUT:5s}
+      latency-warn-threshold: ${LITETASK_AI_LATENCY_WARN:30s}
+    # M11 SSE streaming endpoint (POST /api/v1/ai/assist/stream)
+    sse:
+      timeout: ${LITETASK_AI_SSE_TIMEOUT:120s}
+      max-concurrent-per-user: ${LITETASK_AI_SSE_MAX_CONCURRENT:2}
+      max-concurrent-per-workspace: ${LITETASK_AI_SSE_MAX_CONCURRENT_WORKSPACE:8}
+      max-concurrent-per-project: ${LITETASK_AI_SSE_MAX_CONCURRENT_PROJECT:4}
+      concurrency-ttl: ${LITETASK_AI_SSE_CONCURRENCY_TTL:10m}
+    # M12 RAG retrieval + indexing tuning.
+    rag:
+      top-k: ${LITETASK_AI_RAG_TOP_K:5}
+      similarity-threshold: ${LITETASK_AI_RAG_SIMILARITY_THRESHOLD:0.6}
+      document-chunk-size: ${LITETASK_AI_RAG_CHUNK_SIZE:800}
+      document-overlap: ${LITETASK_AI_RAG_OVERLAP:100}
+      embedding-batch-size: ${LITETASK_AI_RAG_EMBEDDING_BATCH:20}
+      # Operational metadata has its own TTLs; these do not inherit the business P30D window.
+      index-job-ttl: ${LITETASK_AI_RAG_INDEX_JOB_TTL:P30D}
+      lifecycle-state-ttl: ${LITETASK_AI_RAG_LIFECYCLE_STATE_TTL:P90D}
+      operations-cleanup-batch-size: ${LITETASK_AI_RAG_OPERATIONS_CLEANUP_BATCH_SIZE:500}
+      operations-cleanup-max-batches-per-run: ${LITETASK_AI_RAG_OPERATIONS_CLEANUP_MAX_BATCHES:20}
+  core-service:
+    url: ${LITETASK_CORE_SERVICE_URL:http://localhost:8082}
+  # Object storage (MinIO in dev, AWS S3 in prod) — only used to download Project Document
+  # originals for RAG indexing. Mirrors infra-service configuration.
+  storage:
+    type: ${LITETASK_STORAGE_TYPE:minio-s3}
+    s3:
+      endpoint: ${LITETASK_STORAGE_S3_ENDPOINT:http://localhost:9000}
+      region: ${LITETASK_STORAGE_S3_REGION:us-east-1}
+      access-key: ${LITETASK_STORAGE_S3_ACCESS_KEY:litetask_minio}
+      secret-key: ${LITETASK_STORAGE_S3_SECRET_KEY:litetask_minio_password}
+      path-style-access: true
+    buckets:
+      rag-documents: ${LITETASK_STORAGE_BUCKET_RAG:litetask-rag-documents}
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+springdoc:
+  api-docs:
+    enabled: ${LITETASK_SWAGGER_ENABLED:false}
+  swagger-ui:
+    enabled: ${LITETASK_SWAGGER_ENABLED:false}

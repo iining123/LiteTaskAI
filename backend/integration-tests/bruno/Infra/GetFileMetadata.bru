@@ -1,0 +1,21 @@
+meta {
+  name: Get File Metadata
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/api/v1/files/{{fileId}}
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("file metadata is returned", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.data.fileId).to.equal(bru.getEnvVar("fileId"));
+  });
+}

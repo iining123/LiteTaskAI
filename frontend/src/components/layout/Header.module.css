@@ -1,0 +1,89 @@
+.header {
+  height: 65px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background-color: white;
+  border-bottom: 1px solid #ebeef5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 22px;
+}
+
+/* Preserve AI-only responsive rules without applying a dark header theme. */
+.aiPage {
+  background: #ffffff;
+  border-bottom-color: #e5e7eb;
+}
+
+@media (max-width: 700px) {
+  .aiPage {
+    padding: 0 14px;
+    gap: 12px;
+  }
+
+  .aiPage > div:first-child {
+    min-width: 0;
+  }
+
+  .aiPage .pageTitle, .aiPage .pageSubtitle {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .aiPage .headerActions {
+    flex-shrink: 0;
+    gap: 8px;
+  }
+}
+
+.pageTitle {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: #111827;
+}
+
+.pageSubtitle {
+  margin: 4px 0 0;
+  color: #74798d;
+  font-size: 12px;
+  letter-spacing: 0.3px;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.aiBtn {
+  height: 34px;
+  border-color: #d9dcff;
+  background-color: #fafaff;
+  color: #5b54f3;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.aiBtn:hover {
+  color: #5b54f3 !important;
+  border-color: #c5c8ff !important;
+  background-color: #f0f0ff !important;
+}
+
+.notificationBtn {
+  width: 34px;
+  height: 34px;
+  border-color: #ebeef5;
+  color: #6b7280;
+}
+
+.notificationBtn:hover {
+  color: #5b54f3 !important;
+  border-color: #d9dcff !important;
+  background-color: #f8f9fc !important;
+}

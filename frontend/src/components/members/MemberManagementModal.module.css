@@ -1,0 +1,115 @@
+.modal :global(.ant-modal-content) {
+  border-radius: 18px;
+  padding: 24px;
+}
+
+.notice {
+  margin-bottom: 16px;
+}
+
+.noticeStack {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.addPanel {
+  padding: 16px;
+  margin-bottom: 16px;
+  border: 1px solid #e7e9f2;
+  border-radius: 14px;
+  background: #f8f9fd;
+}
+
+.addPanel > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 12px;
+}
+
+.addPanel small,
+.identity small {
+  color: #777d91;
+}
+
+.addControls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px auto;
+  gap: 10px;
+}
+
+.addControls > :global(.ant-select) {
+  width: 100%;
+}
+
+.searchRow {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.memberList {
+  min-height: 120px;
+  max-height: 420px;
+  overflow-y: auto;
+  border-top: 1px solid #eef0f5;
+}
+
+.memberRow {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 160px 36px;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  padding: 10px 4px;
+  border-bottom: 1px solid #eef0f5;
+}
+
+.avatar {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 12px;
+  color: #fff;
+  background: linear-gradient(135deg, #6558d9, #8b78ee);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.identity {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.identity strong,
+.identity small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.identity .projectMembership {
+  color: #b45309;
+}
+
+.roleSelect {
+  width: 160px;
+}
+
+@media (max-width: 640px) {
+  .addControls {
+    grid-template-columns: 1fr;
+  }
+
+  .memberRow {
+    grid-template-columns: 42px minmax(0, 1fr) 36px;
+  }
+
+  .roleSelect {
+    grid-column: 2;
+    width: 100%;
+  }
+}

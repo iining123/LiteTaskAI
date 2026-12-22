@@ -1,0 +1,32 @@
+meta {
+  name: Update Comment
+  type: http
+  seq: 27
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/comments/{{commentId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "content": "Updated Bruno comment"
+  }
+}
+
+tests {
+  test("comment is updated", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.data.content).to.equal("Updated Bruno comment");
+  });
+}

@@ -1,0 +1,494 @@
+.result {
+  min-width: 0;
+  color: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.result h3 {
+  font-size: 15px;
+  margin: 0 0 12px;
+}
+
+.panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.agent {
+  min-width: 0;
+  border: 1px solid var(--ai-border, #dce1e8);
+  border-radius: 8px;
+  padding: 16px;
+  background: var(--ai-card, #f6f8fb);
+}
+
+.agentHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.agentHeader strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.status {
+  font-size: 12px;
+  color: var(--ai-muted, #586577);
+  white-space: nowrap;
+}
+
+.agent[data-status="SUCCEEDED"] .status {
+  color: var(--ai-success, #14734c);
+}
+
+.agent[data-status="FAILED"] .status {
+  color: var(--ai-danger, #b42336);
+}
+
+.agent[data-status="PARTIAL"] .status {
+  color: var(--ai-warning, #946000);
+}
+
+.step {
+  margin: 10px 0;
+  color: var(--ai-muted, #586577);
+  overflow-wrap: anywhere;
+}
+
+.agent small {
+  color: var(--ai-muted, #586577);
+}
+
+/* Keep the failure detail inside its Agent without adding a nested card surface. */
+.agentError {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  margin-top: 10px;
+  color: var(--ai-danger, #b42336);
+}
+
+.agentError > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.agent details {
+  margin-top: 10px;
+}
+
+.agent summary {
+  cursor: pointer;
+  color: var(--ai-accent, #2563eb);
+}
+
+.answer {
+  margin: 18px 0;
+}
+
+.answer .answerHeading {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+
+.answerText {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Keep model-generated Markdown compact and contained in dialogs and narrow views. */
+.answerText :is(h1, h2, h3, h4, h5, h6) {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  margin: 16px 0 8px;
+}
+
+.answerText :is(p, ul, ol, blockquote, pre) {
+  margin: 0 0 12px;
+}
+
+.answerText :is(ul, ol) {
+  padding-left: 24px;
+}
+
+.answerText li > p {
+  margin-bottom: 4px;
+}
+
+.answerText > :first-child {
+  margin-top: 0;
+}
+
+.answerText > :last-child {
+  margin-bottom: 0;
+}
+
+.answerText a {
+  color: var(--ai-accent, #2563eb);
+}
+
+.answerText blockquote {
+  border-left: 3px solid var(--ai-border, #dce1e8);
+  padding-left: 12px;
+  color: var(--ai-muted, #586577);
+}
+
+.answerText code {
+  background: var(--ai-card, #f6f8fb);
+  border-radius: 4px;
+  padding: 2px 4px;
+  font-size: 12px;
+}
+
+.answerText pre {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 10px;
+  background: var(--ai-card, #f6f8fb);
+  border-radius: 4px;
+}
+
+.answerText pre code {
+  padding: 0;
+}
+
+.markdownTable {
+  max-width: 100%;
+  overflow-x: auto;
+  margin-bottom: 12px;
+}
+
+.markdownTable table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.markdownTable :is(th, td) {
+  padding: 6px 8px;
+  border: 1px solid var(--ai-border, #dce1e8);
+  text-align: left;
+}
+
+.markdownTable th {
+  background: var(--ai-card, #f6f8fb);
+}
+
+/* Separate supporting sources from the answer without adding another card surface. */
+.sources {
+  margin-top: 18px;
+}
+
+.citations {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.citations li {
+  display: grid;
+  grid-template-columns: minmax(28px, max-content) minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+}
+
+.citationNumber {
+  color: var(--ai-muted, #586577);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.citationContent {
+  min-width: 0;
+}
+
+.citationHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+.citationHeader > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.citationKind {
+  color: var(--ai-muted, #586577);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.citations a {
+  color: var(--ai-accent, #2563eb);
+  overflow-wrap: anywhere;
+}
+
+.citations small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--ai-muted, #586577);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.notice {
+  color: var(--ai-warning, #946000);
+  margin: 12px 0;
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: var(--ai-danger, #b42336);
+  padding: 12px 0;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  margin-top: 20px;
+}
+
+.confirm {
+  border: 1px solid var(--ai-border, #dce1e8);
+  border-radius: 8px;
+  padding: 18px;
+  margin: 12px 0;
+  min-width: 0;
+  background: var(--ai-card, #fafbfc);
+}
+
+.fields {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.fieldValue {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--ai-muted, #586577);
+}
+
+.buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.success {
+  color: var(--ai-success, #14734c);
+}
+
+.json {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  max-height: 260px;
+  overflow: auto;
+}
+
+.risks {
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+}
+
+/* Severity changes only risk-row accents; labels remain readable on light surfaces. */
+.risks li {
+  --risk-color: #a93b4c;
+  --risk-background: #fff0f2;
+  --risk-border: #c46c7a;
+  border-left: 3px solid var(--risk-border);
+  padding-left: 12px;
+  overflow-wrap: anywhere;
+}
+
+.risks li[data-risk-level="LOW"] {
+  --risk-color: #97545e;
+  --risk-background: #fcf5f6;
+  --risk-border: #aa6e78;
+}
+
+.risks li[data-risk-level="HIGH"] {
+  --risk-color: #c81e32;
+  --risk-background: #ffe5e9;
+  --risk-border: #e04455;
+}
+
+.risks li[data-risk-level="URGENT"] {
+  --risk-color: #8e0920;
+  --risk-background: #ffd0d8;
+  --risk-border: #b9102a;
+}
+
+.riskHeader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 8px;
+  row-gap: 4px;
+  margin-bottom: 8px;
+}
+
+.riskTaskName {
+  min-width: 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.riskLevel {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px 6px;
+  border: 1px solid var(--risk-border);
+  border-radius: 4px;
+  background: var(--risk-background);
+  color: var(--risk-color);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.riskTaskId {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+}
+
+.risks p {
+  margin: 4px 0;
+}
+
+.result :focus-visible {
+  outline: 2px solid var(--ai-accent, #2563eb);
+  outline-offset: 3px;
+}
+
+/* Compact numbered proposals open a separate review surface. */
+.proposalList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.proposalRow {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto 14px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  border: 1px solid #dce1e8;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 12px 14px;
+  text-align: left;
+  color: #111827;
+  font: inherit;
+  cursor: pointer;
+}
+
+.proposalRow:hover:not(:disabled) {
+  background: #f6f8fc;
+  border-color: #93b4ee;
+}
+
+.proposalRow:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.proposalNumber {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: #eaf1fc;
+  color: #2563eb;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+/* Truncate only the visible title, preserving full proposal data and sibling controls. */
+.proposalTitle {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+
+.proposalStatus {
+  color: #586577;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.proposalStatus[data-status="EXECUTED"] {
+  color: #14734c;
+}
+
+.proposalStatus[data-status="FAILED"] {
+  color: #b42336;
+}
+
+/* Rejected decisions remain visible in red in every shared suggestion list. */
+.proposalStatus[data-status="REJECTED"] {
+  color: #b42336;
+}
+
+.confirmBody {
+  min-width: 0;
+  padding: 4px 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Give review-modal actions equal vertical margins while preserving right alignment. */
+.confirmBody .buttons {
+  justify-content: flex-end;
+}
+
+@media (max-width: 480px) {
+  .proposalRow {
+    gap: 8px;
+    padding: 12px 10px;
+    grid-template-columns: 28px minmax(0, 1fr) 14px;
+  }
+
+  .proposalStatus {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}

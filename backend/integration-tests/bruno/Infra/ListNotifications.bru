@@ -1,0 +1,51 @@
+meta {
+  name: List Notifications
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/notifications?page=1&size=20
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{secondaryToken}}
+}
+
+docs {
+  Polls the secondary user's notifications until the ISSUE_ASSIGNED notification (produced
+  asynchronously by core-service via RabbitMQ after AddAssignee) arrives, then captures its
+  id for the mark-read step. Uses the secondary token so the assignee's own notifications are read.
+}
+
+script:post-response {
+  const items = res.body && res.body.data && res.body.data.items;
+  const unread = items && items.length > 0 ? items.find(function (i) { return i.read === false; }) : null;
+  if (unread && unread.id) {
+    bru.setEnvVar('notificationId', unread.id);
+    bru.setEnvVar('pollNotificationRetries', '0');
+  } else {
+    const retries = parseInt(bru.getEnvVar('pollNotificationRetries') || '0', 10);
+    if (retries < 40) {
+      bru.setEnvVar('pollNotificationRetries', String(retries + 1));
+      bru.setNextRequest('List Notifications');
+    }
+  }
+}
+
+tests {
+  test("secondary user receives the assigned-issue notification", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.data.items).to.be.an("array");
+    const items = res.body.data.items;
+    const unread = items.find(function (i) { return i.read === false; });
+    const retries = parseInt(bru.getEnvVar('pollNotificationRetries') || '0', 10);
+    if (unread) {
+      expect(unread.id).to.equal(bru.getEnvVar('notificationId'));
+    } else if (retries >= 40) {
+      throw new Error('secondary user received no notification within 40 polls');
+    }
+    // otherwise still polling
+  });
+}

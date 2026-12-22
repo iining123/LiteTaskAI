@@ -1,0 +1,43 @@
+# Agent 登记（文档 4.4）。所有 Agent 由同一个通用执行器运行，新增 Agent 只需在这里加一条，
+# 再提供 prompt 文件和输出 schema。需要确定性逻辑时用 hooks 挂插件。
+- id: progress
+  name: Progress
+  icon: progress
+  description: Summarise current project progress and this week's changes, with task evidence
+  prompt: prompts/progress.v1.md
+  tools: [get_project, list_tasks, get_task_activities, list_issue_states]
+  output_schema: schemas/agents/progress.json
+  model_role: agent
+  limits: { max_tool_calls: 12, max_tokens: 20000 }
+
+- id: knowledge
+  max_runs_per_request: 1
+  name: Knowledge
+  icon: knowledge
+  description: Answer questions from project documents with conclusions, file names and cited sources
+  prompt: prompts/knowledge.v1.md
+  tools: [ask_project_documents, list_documents]
+  output_schema: schemas/agents/knowledge.json
+  model_role: agent
+  limits: { max_tool_calls: 8, max_tokens: 20000 }
+
+- id: risk
+  name: Risk Analysis
+  icon: risk
+  description: Find overdue, due-soon, unassigned, stale and blocked tasks, with risk levels and evidence
+  prompt: prompts/risk.v1.md
+  tools: [list_tasks, get_task_activities, list_comments, list_project_members]
+  output_schema: schemas/agents/risk.json
+  model_role: agent
+  limits: { max_tool_calls: 16, max_tokens: 30000 }
+  renderer: risk_cards
+
+- id: planning
+  name: Planning
+  icon: planning
+  description: Break down tasks, draft new tasks the user asks for, or turn other agents' findings into action drafts; writes are proposed as confirmation cards
+  prompt: prompts/planning.v1.md
+  tools: [get_task, list_project_members, list_issue_states, list_tasks, create_task, update_task_assignees, add_comment]
+  output_schema: schemas/agents/planning.json
+  model_role: agent
+  limits: { max_tool_calls: 12, max_tokens: 25000 }

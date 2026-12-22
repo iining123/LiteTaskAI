@@ -1,0 +1,15 @@
+# 请求模式。意图识别只在这些模式中选择；新增模式 = 加一条。
+- id: CHAT
+  description: General questions, such as project progress or what the project documents say
+  agents: [progress, knowledge]
+  budget_profile: default
+
+- id: RISK_ANALYSIS
+  description: Risk analysis and recommended responses
+  agents: [progress, risk, planning]
+  budget_profile: default
+
+- id: TASK_BREAKDOWN
+  description: Create, generate or break down tasks, producing task drafts for the user to confirm
+  agents: [progress, knowledge, planning]
+  budget_profile: default

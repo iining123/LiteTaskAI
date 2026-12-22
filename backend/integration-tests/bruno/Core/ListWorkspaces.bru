@@ -1,0 +1,21 @@
+meta {
+  name: List Workspaces
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/workspaces?page=1&size=20
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("workspaces page is returned", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.data.items).to.be.an("array");
+  });
+}

@@ -1,0 +1,43 @@
+{
+  "start": "2026-11-14",
+  "end": "2026-11-16",
+  "groupBy": "agent",
+  "items": [
+    {
+      "key": "risk",
+      "requests": 1,
+      "calls": 2,
+      "tokens": {
+        "inputCacheHit": 1200,
+        "inputCacheMiss": 3100,
+        "output": 640,
+        "reasoning": 0
+      },
+      "estimatedCost": null
+    },
+    {
+      "key": "knowledge",
+      "requests": 1,
+      "calls": 2,
+      "tokens": {
+        "inputCacheHit": 300,
+        "inputCacheMiss": 1500,
+        "output": 210,
+        "reasoning": 0
+      },
+      "estimatedCost": null
+    },
+    {
+      "key": "orchestrator",
+      "requests": 1,
+      "calls": 1,
+      "tokens": {
+        "inputCacheHit": 0,
+        "inputCacheMiss": 900,
+        "output": 30,
+        "reasoning": 0
+      },
+      "estimatedCost": null
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+# Dev-only override selected when the remote API provides both chat and embeddings.
+# The base Compose model remains Ollama-first; this variant removes that dependency.
+services:
+  ollama:
+    profiles: [ollama]
+
+  ai-service:
+    depends_on:
+      ollama:
+        condition: service_healthy
+        required: false

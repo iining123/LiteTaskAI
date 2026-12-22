@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "issueId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Task ID"
+    },
+    "assigneeIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "maxItems": 10,
+      "description": "Complete assignee list, replacing existing assignees"
+    },
+    "assigneeNames": {
+      "type": "string",
+      "description": "Assignee names for confirmation text only; not sent to the business API"
+    }
+  },
+  "required": [
+    "issueId",
+    "assigneeIds",
+    "assigneeNames"
+  ],
+  "additionalProperties": false
+}

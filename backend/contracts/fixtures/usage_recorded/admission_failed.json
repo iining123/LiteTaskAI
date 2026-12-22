@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "requestId": "00000000-0000-4000-8000-000000000006",
+  "workspaceId": "2b6c1f0e-8d4a-4c3e-9a51-6f2d7e8a9b10",
+  "userId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "reservationId": "rsv_00000006",
+  "capability": "AI_REQUEST",
+  "origin": "AI",
+  "mode": "AUTO",
+  "status": "FAILED",
+  "terminationReason": "ADMISSION_FAILED",
+  "startedAt": "2026-11-14T12:59:50Z",
+  "finishedAt": "2026-11-14T12:59:51Z",
+  "totals": {
+    "inputCacheHit": 0,
+    "inputCacheMiss": 0,
+    "output": 0,
+    "reasoning": 0
+  },
+  "steps": []
+}

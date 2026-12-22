@@ -1,0 +1,44 @@
+meta {
+  name: Register
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/auth/register
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "adam@example.com",
+    "password": "Secret1234!",
+    "displayName": "Adam"
+  }
+}
+
+script:post-response {
+  const data = res.body && (res.body.data || res.body);
+  if (data && data.accessToken) {
+    bru.setEnvVar('token', data.accessToken);
+  }
+  if (data && data.refreshToken) {
+    bru.setEnvVar('refreshToken', data.refreshToken);
+  }
+}
+
+tests {
+  test("register returns tokens or user already exists", function () {
+    expect([200, 409]).to.include(res.status);
+    const data = res.body && (res.body.data || res.body);
+    if (res.status === 200) {
+      expect(data).to.have.property("accessToken");
+      expect(data).to.have.property("refreshToken");
+    }
+  });
+}

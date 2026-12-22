@@ -1,0 +1,54 @@
+{
+  "start": "2026-11-14",
+  "end": "2026-11-16",
+  "page": 1,
+  "size": 20,
+  "total": 3,
+  "items": [
+    {
+      "requestId": "00000000-0000-4000-8000-000000000013",
+      "startedAt": "2026-11-15T22:00:00Z",
+      "messagePreview": null,
+      "mode": "AUTO",
+      "status": null,
+      "terminationReason": null,
+      "tokens": {
+        "inputCacheHit": 0,
+        "inputCacheMiss": 0,
+        "output": 0,
+        "reasoning": 0
+      },
+      "metered": true
+    },
+    {
+      "requestId": "00000000-0000-4000-8000-000000000012",
+      "startedAt": "2026-11-15T01:00:00Z",
+      "messagePreview": "这个项目里关于登录的需求文档怎么说？",
+      "mode": "CHAT",
+      "status": "CANCELLED",
+      "terminationReason": "USER_CANCELLED",
+      "tokens": {
+        "inputCacheHit": 300,
+        "inputCacheMiss": 1500,
+        "output": 210,
+        "reasoning": 0
+      },
+      "metered": false
+    },
+    {
+      "requestId": "00000000-0000-4000-8000-000000000011",
+      "startedAt": "2026-11-14T12:59:50Z",
+      "messagePreview": "下周有哪些任务存在延期风险？请按负责人列出，并说明每个风险的原因、影响范围和建议的处理办法，越具体越好，谢谢。下周有哪些任务存在延期风险？请按负",
+      "mode": "RISK_ANALYSIS",
+      "status": "SUCCEEDED",
+      "terminationReason": "ANSWER_SAVED",
+      "tokens": {
+        "inputCacheHit": 1200,
+        "inputCacheMiss": 4000,
+        "output": 670,
+        "reasoning": 0
+      },
+      "metered": true
+    }
+  ]
+}

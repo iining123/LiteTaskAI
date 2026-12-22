@@ -1,0 +1,337 @@
+# Place this file beside frontend/ and backend/ at the GitLab repository root.
+# Use the provided Public ECR mirror to avoid Docker Hub anonymous pull limits.
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    # An open merge request already tests the same pushed commit.
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS'
+      when: never
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "web" && $CI_COMMIT_BRANCH'
+    - when: never
+
+default:
+  interruptible: true
+
+variables:
+  TZ: "UTC"
+  # Use the repository's UTF-8 text consistently across Python environments.
+  PYTHONUTF8: "1"
+
+stages:
+  - test
+  # Build every service image from its Dockerfile to prove `docker compose up --build` still works.
+  - package
+
+# Share the timeout; each module selects its jobs by changed paths below.
+.pipeline-check:
+  timeout: 20m
+
+# Keep dependency caches inside the checkout and separate by runtime.
+.frontend-check:
+  extends: .pipeline-check
+  image: public.ecr.aws/docker/library/node:22
+  rules:
+    # Manual runs check everything; CI configuration edits affect every module.
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+    - changes:
+        - .gitlab-ci.yml
+        - frontend/**/*
+        - backend/contracts/**/*
+  cache:
+    key:
+      files:
+        - frontend/package-lock.json
+      prefix: frontend-npm
+    paths:
+      - .cache/npm/
+  before_script:
+    - cd frontend
+    - npm ci --cache "$CI_PROJECT_DIR/.cache/npm" --prefer-offline
+
+.python-check:
+  extends: .pipeline-check
+  image: public.ecr.aws/docker/library/python:3.12
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+    - changes:
+        - .gitlab-ci.yml
+        - backend/ai-orchestrator/**/*
+        - backend/contracts/**/*
+  variables:
+    PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  cache:
+    key:
+      files:
+        - backend/ai-orchestrator/pyproject.toml
+      prefix: orchestrator-pip
+    paths:
+      - .cache/pip/
+  before_script:
+    - cd backend/ai-orchestrator
+    - python -m venv .venv
+    - .venv/bin/python -m pip install -e ".[dev]"
+
+# Runner health checks may finish before application connections succeed.
+.wait-for-postgres-redis:
+  script:
+    - |
+      .venv/bin/python - <<'PY'
+      import asyncio
+      import os
+      import asyncpg
+      from redis.asyncio import Redis
+      from redis.exceptions import RedisError
+
+      async def wait_for_services():
+          url = os.environ["TEST_DATABASE_URL"].replace("postgresql+asyncpg://", "postgresql://", 1)
+          async with Redis.from_url(os.environ["TEST_REDIS_URL"], socket_connect_timeout=2, socket_timeout=2) as redis:
+              for attempt in range(30):
+                  try:
+                      connection = await asyncpg.connect(url, timeout=2)
+                      await connection.close()
+                      await redis.ping()
+                      return
+                  except (OSError, TimeoutError, asyncpg.PostgresError, RedisError) as error:
+                      if attempt == 29:
+                          raise RuntimeError("CI PostgreSQL/Redis did not become ready") from error
+                      await asyncio.sleep(1)
+
+      asyncio.run(wait_for_services())
+      PY
+
+# Keep checks in the same stage so a failed job does not skip the others.
+frontend-lint:
+  extends: .frontend-check
+  stage: test
+  script:
+    - npm run lint
+
+frontend-tests:
+  extends: .frontend-check
+  stage: test
+  script:
+    - mkdir -p test-results
+    - npm test -- --pool=threads --maxWorkers=1 --no-file-parallelism --reporter=default --reporter=junit --outputFile.junit=test-results/vitest.xml
+  # Preserve the JUnit report even when tests fail.
+  artifacts:
+    when: always
+    expire_in: 7 days
+    paths:
+      - frontend/test-results/
+    reports:
+      junit: frontend/test-results/vitest.xml
+
+frontend-build:
+  extends: .frontend-check
+  stage: test
+  script:
+    - npm run build
+
+orchestrator-tests:
+  extends: .python-check
+  stage: test
+  services:
+    - name: public.ecr.aws/docker/library/postgres:16
+      alias: postgres
+    - name: public.ecr.aws/docker/library/redis:7
+      alias: redis
+  variables:
+    # Disposable CI credentials; never point these URLs at a business database.
+    POSTGRES_DB: ai_test
+    POSTGRES_USER: ai_test
+    POSTGRES_PASSWORD: ci_test_only
+    TEST_DATABASE_URL: "postgresql+asyncpg://ai_test:ci_test_only@postgres:5432/ai_test"
+    DATABASE_URL: "postgresql+asyncpg://ai_test:ci_test_only@postgres:5432/ai_test"
+    TEST_REDIS_URL: "redis://redis:6379/0"
+    REDIS_URL: "redis://redis:6379/0"
+    MQ_ENABLED: "false"
+    NACOS_ENABLED: "false"
+    BACKGROUND_JOBS_ENABLED: "false"
+  script:
+    - !reference [.wait-for-postgres-redis, script]
+    - mkdir -p test-results
+    - .venv/bin/python -m pytest --junitxml=test-results/pytest.xml
+  artifacts:
+    when: always
+    expire_in: 7 days
+    paths:
+      - backend/ai-orchestrator/test-results/
+    reports:
+      junit: backend/ai-orchestrator/test-results/pytest.xml
+
+orchestrator-types:
+  extends: .python-check
+  stage: test
+  script:
+    - .venv/bin/python -m mypy
+
+# billing-service is added during Demo B; skip its jobs until the project exists.
+.billing-check:
+  extends: .pipeline-check
+  image: public.ecr.aws/docker/library/python:3.12
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      exists:
+        - backend/billing-service/pyproject.toml
+    - exists:
+        - backend/billing-service/pyproject.toml
+      changes:
+        - .gitlab-ci.yml
+        - backend/billing-service/**/*
+        - backend/contracts/**/*
+  variables:
+    PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/billing-pip"
+  cache:
+    key:
+      files:
+        - backend/billing-service/pyproject.toml
+      prefix: billing-pip
+    paths:
+      - .cache/billing-pip/
+  before_script:
+    - cd backend/billing-service
+    - python -m venv .venv
+    - .venv/bin/python -m pip install -e ".[dev]"
+
+billing-tests:
+  extends: .billing-check
+  stage: test
+  services:
+    - name: public.ecr.aws/docker/library/postgres:16
+      alias: postgres
+    - name: public.ecr.aws/docker/library/redis:7
+      alias: redis
+    - name: nacos/nacos-server:v2.3.2
+      alias: nacos
+    - name: public.ecr.aws/docker/library/rabbitmq:4-management
+      alias: rabbitmq
+  variables:
+    POSTGRES_DB: billing_test
+    POSTGRES_USER: billing_test
+    POSTGRES_PASSWORD: ci_test_only
+    TEST_DATABASE_URL: "postgresql+asyncpg://billing_test:ci_test_only@postgres:5432/billing_test"
+    DATABASE_URL: "postgresql+asyncpg://billing_test:ci_test_only@postgres:5432/billing_test"
+    TEST_REDIS_URL: "redis://redis:6379/0"
+    REDIS_URL: "redis://redis:6379/0"
+    MQ_ENABLED: "false"
+    NACOS_ENABLED: "false"
+    BACKGROUND_JOBS_ENABLED: "false"
+    BILLING_TEST_DATABASE_URL: "postgresql+asyncpg://billing_test:ci_test_only@postgres:5432/billing_test"
+    BILLING_TEST_REDIS_URL: "redis://redis:6379/0"
+    BILLING_TEST_NACOS_URL: "http://nacos:8848"
+    BILLING_TEST_RABBITMQ_URL: "amqp://billing_test:ci_test_only@rabbitmq:5672/"
+    RABBITMQ_DEFAULT_USER: billing_test
+    RABBITMQ_DEFAULT_PASS: ci_test_only
+    MODE: standalone
+    JVM_XMS: 256m
+    JVM_XMX: 256m
+    JVM_XMN: 128m
+  script:
+    - .venv/bin/python scripts/wait_for_dependencies.py
+    - .venv/bin/python -m pytest --junitxml=test-results/pytest.xml
+  artifacts:
+    when: always
+    expire_in: 7 days
+    paths:
+      - backend/billing-service/test-results/
+    reports:
+      junit: backend/billing-service/test-results/pytest.xml
+
+billing-types:
+  extends: .billing-check
+  stage: test
+  script:
+    - .venv/bin/python -m mypy
+
+billing-lint:
+  extends: .billing-check
+  stage: test
+  script:
+    - .venv/bin/python -m ruff check .
+
+java-unit-tests:
+  extends: .pipeline-check
+  image: public.ecr.aws/docker/library/maven:3.9-eclipse-temurin-21
+  stage: test
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+    - changes:
+        - .gitlab-ci.yml
+        # Match Maven inputs without including the Python source tree.
+        - backend/pom.xml
+        - backend/**/pom.xml
+        - backend/.mvn/**/*
+        - backend/**/.mvn/**/*
+        - backend/**/src/main/**/*
+        - backend/**/src/test/**/*
+        - backend/**/lombok.config
+  cache:
+    key: java-maven
+    paths:
+      - .cache/maven/
+  script:
+    # The existing POM separates Docker integration tests into a profile.
+    - cd backend
+    - mvn --batch-mode --no-transfer-progress -Dmaven.repo.local="$CI_PROJECT_DIR/.cache/maven" test
+  artifacts:
+    when: always
+    expire_in: 7 days
+    paths:
+      - backend/**/target/surefire-reports/
+    reports:
+      junit: backend/**/target/surefire-reports/TEST-*.xml
+
+# ---------------------------------------------------------------------------
+# Image build check. The tests above run the code directly, so they cannot see a
+# broken Dockerfile or a new file the Dockerfile forgot to copy; this stage builds
+# each service image the way `docker compose up --build` does and then discards it.
+# It runs on every develop pipeline and on any branch that changes a Dockerfile or
+# this file. Nothing is pushed: this GitLab has no Container Registry for the project.
+# Kaniko builds images without a Docker daemon, so no privileged runner is needed.
+.build-image:
+  stage: package
+  timeout: 60m
+  image:
+    name: gcr.io/kaniko-project/executor:v1.23.2-debug
+    entrypoint: [""]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "develop"'
+    - changes:
+        - .gitlab-ci.yml
+        - frontend/Dockerfile
+        - backend/Dockerfile
+        - backend/ai-orchestrator/Dockerfile
+        - backend/billing-service/Dockerfile
+  variables:
+    BUILD_ARGS: ""
+  script:
+    # mirror.gcr.io serves Docker Hub base images without the anonymous pull limit.
+    - /kaniko/executor --context "$CI_PROJECT_DIR/$BUILD_CONTEXT"
+        --dockerfile "$CI_PROJECT_DIR/$BUILD_CONTEXT/Dockerfile"
+        --registry-mirror mirror.gcr.io $BUILD_ARGS --no-push
+
+build-frontend:
+  extends: .build-image
+  variables:
+    BUILD_CONTEXT: frontend
+
+build-ai-orchestrator:
+  extends: .build-image
+  variables:
+    BUILD_CONTEXT: backend/ai-orchestrator
+
+build-billing-service:
+  extends: .build-image
+  variables:
+    BUILD_CONTEXT: backend/billing-service
+
+# The Java services share backend/Dockerfile and differ only by SERVICE_NAME.
+build-java-service:
+  extends: .build-image
+  parallel:
+    matrix:
+      - SERVICE_NAME: [gateway-service, identity-service, core-service, infra-service, ai-service]
+  variables:
+    BUILD_CONTEXT: backend
+    BUILD_ARGS: "--build-arg SERVICE_NAME=$SERVICE_NAME"

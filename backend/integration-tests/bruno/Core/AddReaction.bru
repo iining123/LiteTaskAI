@@ -1,0 +1,31 @@
+meta {
+  name: Add Reaction
+  type: http
+  seq: 28
+}
+
+post {
+  url: {{baseUrl}}/api/v1/comments/{{commentId}}/reactions
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "emoji": "thumbs_up"
+  }
+}
+
+tests {
+  test("reaction is added", function () {
+    expect(res.status).to.equal(200);
+  });
+}

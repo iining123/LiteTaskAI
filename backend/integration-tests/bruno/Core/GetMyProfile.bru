@@ -1,0 +1,21 @@
+meta {
+  name: Get My Profile
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/api/v1/users/me
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("profile is returned", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.data).to.have.property("userId");
+  });
+}

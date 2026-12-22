@@ -1,0 +1,39 @@
+meta {
+  name: Register Tertiary User
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/api/v1/auth/register
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "{{tertiaryEmail}}",
+    "password": "{{tertiaryPassword}}",
+    "displayName": "Bruno Nobody"
+  }
+}
+
+script:post-response {
+  const data = res.body && (res.body.data || res.body);
+  if (data && data.accessToken) {
+    bru.setEnvVar('tertiaryToken', data.accessToken);
+  }
+}
+
+tests {
+  test("tertiary user is registered or already exists", function () {
+    expect([200, 409]).to.include(res.status);
+    if (res.status === 409) {
+      expect(res.body.code).to.equal(409001);
+    }
+  });
+}

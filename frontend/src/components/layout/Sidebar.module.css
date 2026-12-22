@@ -1,0 +1,897 @@
+.sidebar {
+  width: 252px;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  background-color: #181818;
+  color: #f3f4f6;
+  display: flex;
+  flex: 0 0 252px;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.sidebarTop {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 12px;
+}
+
+.sidebar :focus-visible {
+  outline: 2px solid #75a7ff;
+  outline-offset: 2px;
+}
+
+.active :global(.anticon) {
+  color: #75a7ff;
+}
+
+.logoRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px;
+  margin-bottom: 28px;
+}
+
+.logoIcon {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background-color: #3b82f6;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logoText {
+  color: white;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.betaTag {
+  margin-left: auto;
+  padding: 3px 8px;
+  border-radius: 5px;
+  background-color: #303234;
+  color: #a8adb4;
+  font-size: 11px;
+  letter-spacing: 0;
+}
+
+.navSection,
+.workspaceList,
+.projectList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.navItem,
+.workspaceItem,
+.projectItem {
+  min-height: 40px;
+  padding: 0 11px;
+  border-radius: 10px;
+  color: #c6cad0;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 14px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.navItem :global(.anticon),
+.sectionHeader :global(.anticon) {
+  color: #a8adb4;
+  font-size: 18px;
+}
+
+.navItem:hover,
+.workspaceItem:hover,
+.projectItem:hover {
+  background-color: #303234;
+}
+
+.active,
+.workspaceActive {
+  background-color: #24354f;
+  color: white;
+}
+
+.navBadge {
+  margin-left: auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background-color: #635bff;
+  color: white;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.divider {
+  height: 1px;
+  background-color: #232532;
+  margin: 14px 0;
+}
+
+.sectionHeader {
+  height: 28px;
+  padding: 0 11px;
+  color: #a3a7ba;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  letter-spacing: 0;
+}
+
+.sectionAction {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #a3a7ba;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.sectionAction:hover {
+  background-color: #242633;
+  color: #ffffff;
+}
+
+.workspaceIcon {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  background-color: #2b2d3a;
+  color: #cdd2e8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.workspaceActive .workspaceIcon {
+  background-color: #625bf6;
+  color: white;
+}
+
+.workspaceItem i {
+  width: 7px;
+  height: 7px;
+  margin-left: auto;
+  border-radius: 999px;
+  background-color: #635bff;
+  box-shadow: 0 0 8px rgba(99, 91, 255, 0.9);
+}
+
+.projectItem {
+  justify-content: space-between;
+}
+
+.projectLeft {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.projectLeft span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.projectDot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border-radius: 999px;
+}
+
+.projectCount {
+  color: #8b90a4;
+  font-size: 12px;
+}
+
+.emptyText {
+  padding: 8px 11px;
+  color: #74798d;
+  font-size: 12px;
+}
+
+.userArea {
+  position: relative;
+  flex-shrink: 0;
+  padding: 0 11px 18px;
+}
+
+.userBox {
+  height: 74px;
+  border-top: 1px solid #232532;
+  padding: 12px 7px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.avatar {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 999px;
+  background-color: #2fb878;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  flex-shrink: 0;
+  overflow: hidden;
+  padding: 0;
+  cursor: pointer;
+}
+
+.userInfo {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.userName {
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.userEmail {
+  margin-top: 2px;
+  overflow: hidden;
+  color: #8b90a4;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.userSetting {
+  color: #8b90a4;
+  font-size: 17px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.userSetting:hover {
+  color: white;
+}
+
+.userPopover {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 82px;
+  background-color: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+  z-index: 20;
+}
+
+.popoverHeader {
+  width: 100%;
+  border: none;
+  padding: 16px 12px 14px;
+  background: linear-gradient(135deg, #d8d8e7, #b8b9cc);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  cursor: pointer;
+}
+
+.popoverAvatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  background-color: #269763;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+
+.popoverName {
+  color: #111827;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.popoverEmail {
+  color: #5f6473;
+  font-size: 12px;
+  margin-top: 5px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.popoverBody {
+  padding: 8px 10px 10px;
+}
+
+.popoverItem {
+  width: 100%;
+  height: 34px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #111827;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.popoverItem :global(.anticon) {
+  color: #74798d;
+  font-size: 12px;
+}
+
+.popoverItem:hover {
+  color: #5b5ce2;
+}
+
+.popoverItem:hover :global(.anticon) {
+  color: #5b5ce2;
+}
+
+.popoverDivider {
+  height: 1px;
+  background-color: #e5e7eb;
+  margin: 6px 0 10px;
+}
+
+.signOutButton {
+  width: 100%;
+  height: 34px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #ef4444;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.signOutButton :global(.anticon) {
+  color: #ef4444;
+  font-size: 15px;
+}
+
+.signOutButton:hover {
+  opacity: 0.85;
+}
+
+.avatarImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 999px;
+  display: block;
+}
+
+/* Profile modal */
+.profileModal :global(.ant-modal-content) {
+  padding: 0;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.profileModal :global(.ant-modal-close) {
+  top: 16px;
+  right: 18px;
+  color: #8b90a4;
+}
+
+.profileShell {
+  display: flex;
+  min-height: 620px;
+  background: #ffffff;
+}
+
+.profileSidebar {
+  width: 178px;
+  background: #f5f6fb;
+  border-right: 1px solid #e7e8f0;
+  padding: 18px 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+.profileSidebarHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.profileSidebarAvatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: #655be8;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.profileSidebarIdentity {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.profileSidebarIdentity strong {
+  color: #171a2a;
+  font-size: 13px;
+  line-height: 1.2;
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profileSidebarIdentity span {
+  margin-top: 2px;
+  color: #8c91a5;
+  font-size: 11px;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profileSidebarLabel {
+  padding: 0 8px;
+  margin-bottom: 8px;
+  color: #9aa0b4;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.profileSidebarItem {
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  padding: 0 10px;
+  color: #4a5066;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.profileSidebarItem:hover {
+  background: #eceef8;
+}
+
+.profileSidebarItemActive {
+  background: #eceef8;
+  color: #23263a;
+}
+
+.profileContent {
+  flex: 1;
+  padding: 28px 26px 18px;
+  background: #ffffff;
+}
+
+.profileContentTop {
+  padding-bottom: 18px;
+  border-bottom: 1px solid #eef0f5;
+  margin-bottom: 18px;
+}
+
+.profileEyebrow {
+  margin-bottom: 8px;
+  color: #9aa0b4;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+}
+
+.profileTitle {
+  margin: 0;
+  color: #111827;
+  font-size: 24px;
+  line-height: 1.1;
+  font-weight: 800;
+}
+
+.profileSubtitle {
+  margin: 8px 0 0;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.profileForm {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+}
+
+.profileCard {
+  border: 1px solid #eceef5;
+  border-radius: 12px;
+  padding: 16px;
+  background: #ffffff;
+}
+
+.profileSectionTitle {
+  margin: 0 0 14px;
+  color: #111827;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.profilePhotoRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.profilePhotoPreview {
+  width: 58px;
+  height: 58px;
+  border-radius: 999px;
+  background: #655be8;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.profilePhotoActions {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.profilePhotoHint {
+  color: #8b90a4;
+  font-size: 11px;
+}
+
+.profileCard :global(.ant-form-item) {
+  margin-bottom: 14px;
+}
+
+.profileCard :global(.ant-form-item:last-child) {
+  margin-bottom: 0;
+}
+
+.profileCard :global(.ant-form-item-label > label) {
+  color: #5f6578;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.profileCard :global(.ant-input),
+.profileCard :global(.ant-input-affix-wrapper),
+.profileCard :global(.ant-input-textarea textarea) {
+  border-radius: 8px;
+  border-color: #e4e6ef;
+  font-size: 13px;
+}
+
+.profileCard :global(.ant-input[disabled]) {
+  background: #f6f7fb;
+  color: #8a90a4;
+}
+
+.skillChips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.skillChip {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #f0f0ff;
+  color: #655be8;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.addSkillButton {
+  height: 26px;
+  border: none;
+  background: transparent;
+  color: #6b7280;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.addSkillButton:hover {
+  color: #655be8;
+}
+
+.profileFooter {
+  margin-top: 2px;
+}
+
+.profileSaveButton {
+  width: 100%;
+  height: 42px;
+  border: none;
+  border-radius: 10px;
+  background: #655be8;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.profileSaveButton:hover {
+  background: #5a50d6;
+}
+
+.profileSaveButton:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.securityPlaceholder {
+  margin: 0;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.workspaceDialog :global(.ant-modal-content) {
+  padding: 0;
+  border: 1px solid #ececf4;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 22px 58px rgba(20, 20, 26, 0.24);
+}
+
+.workspaceDialog :global(.ant-modal-header) {
+  margin: 0;
+  padding: 22px 26px 20px;
+  border-bottom: 1px solid #eceef4;
+  background: linear-gradient(135deg, #ffffff 0%, #fbfaff 100%);
+}
+
+.workspaceDialog :global(.ant-modal-body) {
+  padding: 24px 26px 8px;
+}
+
+.workspaceDialog :global(.ant-modal-footer) {
+  margin: 0;
+  padding: 16px 26px 24px;
+  border-top: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.workspaceDialog :global(.ant-modal-close) {
+  top: 20px;
+  right: 22px;
+  color: #74798d;
+}
+
+.workspaceDialog :global(.ant-btn) {
+  height: 40px;
+  border-radius: 9px;
+  padding: 0 18px;
+  font-weight: 700;
+}
+
+.workspaceDialog :global(.ant-btn-primary) {
+  border-color: #635bff;
+  background-color: #635bff;
+  box-shadow: 0 8px 16px rgba(99, 91, 255, 0.18);
+}
+
+.workspaceDialog :global(.ant-btn-primary:hover) {
+  border-color: #5148f0 !important;
+  background-color: #5148f0 !important;
+}
+
+.workspaceDialogTitle {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding-right: 44px;
+}
+
+.workspaceDialogTitle > span {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  box-shadow: 0 8px 18px rgba(53, 201, 131, 0.13);
+}
+
+.green {
+  color: #28ad72;
+  background-color: #e6f7ef;
+}
+
+.workspaceDialogTitle > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.workspaceDialogTitle strong {
+  color: #111827;
+  font-size: 19px;
+  line-height: 1.2;
+}
+
+.workspaceDialogTitle small {
+  color: #74798d;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.workspaceDialogForm :global(.ant-form-item) {
+  margin-bottom: 18px;
+}
+
+.workspaceDialogForm :global(.ant-form-item-label > label) {
+  height: auto;
+  color: #74798d;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.05px;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.workspaceDialogForm :global(.ant-form-item-label > label::after) {
+  display: none;
+}
+
+.workspaceDialogForm :global(.ant-input) {
+  border-color: #dddfe7;
+  border-radius: 10px;
+  background-color: #f5f5f8;
+  color: #111827;
+  font-size: 15px;
+  box-shadow: inset 0 1px 2px rgba(20, 20, 28, 0.03);
+}
+
+.workspaceDialogForm :global(.ant-input:not(textarea)) {
+  height: 44px;
+}
+
+.workspaceDialogForm :global(textarea.ant-input) {
+  min-height: 104px;
+  padding: 12px 14px;
+  line-height: 1.5;
+  resize: none;
+}
+
+.workspaceDialogForm :global(.ant-input:hover) {
+  border-color: #aaa5ff;
+}
+
+.workspaceDialogForm :global(.ant-input:focus),
+.workspaceDialogForm :global(.ant-input-focused) {
+  border-color: #635bff;
+  box-shadow: 0 0 0 3px rgba(99, 91, 255, 0.1);
+}
+
+@media (max-width: 700px) {
+  .sidebar {
+    width: 64px;
+    flex-basis: 64px;
+    overflow: visible;
+  }
+
+  .sectionHeader {
+    justify-content: center;
+    padding: 0;
+    font-size: 10px;
+  }
+
+  .sidebarTop {
+    padding: 18px 6px;
+  }
+
+  .logoRow {
+    padding: 0;
+    justify-content: center;
+  }
+
+  .logoText, .betaTag, .sectionHeader > span, .userInfo, .userSetting,
+  .navItem > span:not(:global(.anticon)):not(.navBadge), .workspaceItem > span:not(.workspaceIcon),
+  .projectLeft > span:last-child, .projectCount, .emptyText {
+    display: none;
+  }
+
+  .navItem, .workspaceItem, .projectItem {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .navItem {
+    position: relative;
+  }
+
+  .navBadge {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+  }
+
+  .userArea {
+    padding: 0 6px 18px;
+  }
+
+  .userBox {
+    justify-content: center;
+    padding: 10px 0;
+  }
+
+  .userPopover {
+    width: 240px;
+  }
+
+  .projectDot {
+    width: 12px;
+    height: 12px;
+  }
+}

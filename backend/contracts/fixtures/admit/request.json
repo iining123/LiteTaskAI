@@ -1,0 +1,8 @@
+{
+  "requestId": "6f1c0e2a-1d42-5f86-8f66-b12c34d56e78",
+  "workspaceId": "a2b00000-0000-4000-8000-000000000001",
+  "userId": "91de0000-0000-4000-8000-000000000001",
+  "capability": "AI_REQUEST",
+  "mode": "CHAT",
+  "requestedTokens": 100000
+}

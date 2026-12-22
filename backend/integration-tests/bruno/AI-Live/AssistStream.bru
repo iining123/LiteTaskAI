@@ -1,0 +1,43 @@
+meta {
+  name: AI Assist (SSE Stream)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/ai/assist/stream
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+  X-User-Id: {{userId}}
+  Accept: text/event-stream
+}
+
+body:json {
+  {
+    "prompt": "Plan a login feature in three steps."
+  }
+}
+
+docs {
+  Bruno cannot drive an SSE stream interactively. Use curl with `-N` for the live stream:
+
+  curl -N -X POST http://localhost:8080/api/v1/ai/assist/stream \
+    -H "Authorization: Bearer $TOKEN" \
+    -H "X-User-Id: $USER_ID" \
+    -H "Content-Type: application/json" \
+    -d '{"prompt":"Plan a login feature"}'
+}
+
+tests {
+  test("sse stream returns 200", function () {
+    expect(res.status).to.equal(200);
+  });
+}

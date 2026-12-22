@@ -1,0 +1,8 @@
+{
+  "decision": "DENY",
+  "reservationId": null,
+  "allowedTokens": null,
+  "reasonCode": 40201,
+  "periodKey": "2026-11-15",
+  "policyVersion": "2026-11-03.1"
+}

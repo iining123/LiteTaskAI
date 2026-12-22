@@ -1,0 +1,32 @@
+meta {
+  name: Upload Avatar
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/v1/files/avatars
+  body: multipartForm
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:multipart-form {
+  file: @file(./fixtures/avatar.png)
+}
+
+script:post-response {
+  if (res.body && res.body.data && res.body.data.fileId) {
+    bru.setEnvVar('avatarFileId', res.body.data.fileId);
+  }
+}
+
+tests {
+  test("avatar is uploaded", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.data).to.have.property("fileId");
+  });
+}

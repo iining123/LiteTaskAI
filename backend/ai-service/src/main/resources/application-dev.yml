@@ -1,0 +1,23 @@
+spring:
+  ai:
+    # M14 dev calls the configured OpenAI-compatible provider through Spring AI.
+    # There is deliberately no fake/mock fallback bean in main sources.
+    model:
+      chat: openai
+    openai:
+      api-key: ${LITETASK_AI_API_KEY}
+      base-url: ${LITETASK_AI_BASE_URL:https://ark.cn-beijing.volces.com/api/coding/v3}
+      chat:
+        # Spring AI defaults to /v1/chat/completions. This provider's supplied base URL
+        # already includes its API version, so append only the OpenAI-compatible resource.
+        completions-path: ${LITETASK_AI_COMPLETIONS_PATH:/chat/completions}
+        options:
+          model: ${LITETASK_AI_CHAT_MODEL:minimax-m3}
+
+litetask:
+  ai:
+    provider: ${LITETASK_AI_PROVIDER:openai-compatible}
+    base-url: ${LITETASK_AI_BASE_URL:https://ark.cn-beijing.volces.com/api/coding/v3}
+    chat-model: ${LITETASK_AI_CHAT_MODEL:minimax-m3}
+    provider-config:
+      active-profile: ${LITETASK_AI_PROFILE:dev-openai-compatible}

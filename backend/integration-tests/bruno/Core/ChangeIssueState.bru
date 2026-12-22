@@ -1,0 +1,31 @@
+meta {
+  name: Change Issue State
+  type: http
+  seq: 37
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/issues/{{issueId}}/state
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "stateId": "{{stateId}}"
+  }
+}
+
+tests {
+  test("issue state is changed", function () {
+    expect(res.status).to.equal(200);
+  });
+}

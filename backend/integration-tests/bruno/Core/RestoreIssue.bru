@@ -1,0 +1,21 @@
+meta {
+  name: RestoreIssue
+  type: http
+  seq: 101
+}
+
+post {
+  url: {{baseUrl}}/api/v1/issues/{{issueId}}/restore
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("RestoreIssue succeeds", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.data.id).to.equal(bru.getEnvVar('issueId'));
+  });
+}

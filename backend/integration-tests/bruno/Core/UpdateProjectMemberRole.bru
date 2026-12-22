@@ -1,0 +1,32 @@
+meta {
+  name: Update Project Member Role
+  type: http
+  seq: 21
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/projects/{{projectId}}/members/{{projectMemberId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "role": "VIEWER"
+  }
+}
+
+tests {
+  test("project member role is updated", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.data.role).to.equal("VIEWER");
+  });
+}

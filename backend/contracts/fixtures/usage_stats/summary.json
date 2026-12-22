@@ -1,0 +1,15 @@
+{
+  "start": "2026-11-14",
+  "end": "2026-11-16",
+  "requests": 3,
+  "modelCalls": 3,
+  "toolCalls": 2,
+  "tokens": {
+    "inputCacheHit": 1500,
+    "inputCacheMiss": 5500,
+    "output": 880,
+    "reasoning": 0
+  },
+  "estimatedCost": null,
+  "currency": "CNY"
+}

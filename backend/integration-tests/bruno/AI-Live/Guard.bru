@@ -1,0 +1,33 @@
+meta {
+  name: AI-Live Guard
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/users/me
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+docs {
+  Gate for the AI-Live folder. Unless the active environment has aiLive=true, the
+  post-response script stops the run so no live model calls are made. AI-Live also needs
+  token/projectId/issueId populated, so run it after Identity+Core+Infra and BEFORE Cleanup:
+  bru run Identity Core Infra AI-Live --env local --env-var aiLive=true
+}
+
+script:post-response {
+  if (bru.getEnvVar('aiLive') !== 'true') {
+    bru.setNextRequest(null);
+  }
+}
+
+tests {
+  test("ai-live gate is reachable", function () {
+    expect(res.status).to.equal(200);
+  });
+}

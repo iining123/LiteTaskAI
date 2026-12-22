@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "cards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "level": {
+            "enum": [
+              "URGENT",
+              "HIGH",
+              "MEDIUM",
+              "LOW"
+            ]
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rule": {
+                  "enum": [
+                    "OVERDUE",
+                    "DUE_SOON",
+                    "UNASSIGNED",
+                    "STALE",
+                    "BLOCKED"
+                  ]
+                },
+                "detail": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "rule",
+                "detail"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "suggestion": {
+            "type": "string"
+          },
+          "citationIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Supporting citation IDs returned by tools"
+          }
+        },
+        "required": [
+          "taskId",
+          "level",
+          "reasons"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "insufficient": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "cards"
+  ],
+  "additionalProperties": false
+}

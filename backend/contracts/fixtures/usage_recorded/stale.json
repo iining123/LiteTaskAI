@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "requestId": "00000000-0000-4000-8000-000000000005",
+  "workspaceId": "2b6c1f0e-8d4a-4c3e-9a51-6f2d7e8a9b10",
+  "userId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "reservationId": null,
+  "capability": "AI_REQUEST",
+  "origin": "AI",
+  "mode": "CHAT",
+  "status": "FAILED",
+  "terminationReason": "STALE_REQUEST",
+  "startedAt": "2026-11-14T12:59:50Z",
+  "finishedAt": "2026-11-14T13:01:25Z",
+  "totals": {
+    "inputCacheHit": 500,
+    "inputCacheMiss": 2670,
+    "output": 26,
+    "reasoning": 0
+  },
+  "steps": [
+    {
+      "kind": "MODEL",
+      "agentId": null,
+      "agentRunId": null,
+      "model": "deepseek/deepseek-flash",
+      "provider": "deepseek",
+      "toolId": null,
+      "tokens": {
+        "inputCacheHit": 0,
+        "inputCacheMiss": 870,
+        "output": 26,
+        "reasoning": 0
+      },
+      "latencyMs": 801,
+      "status": "SUCCEEDED",
+      "dimensions": {},
+      "metered": true,
+      "estimated": false
+    },
+    {
+      "kind": "MODEL",
+      "agentId": "knowledge",
+      "agentRunId": "00000000-0000-4000-8000-000000000202",
+      "model": "deepseek/deepseek-flash",
+      "provider": "deepseek",
+      "toolId": null,
+      "tokens": {
+        "inputCacheHit": 500,
+        "inputCacheMiss": 1800,
+        "output": 0,
+        "reasoning": 0
+      },
+      "latencyMs": 802,
+      "status": "SUCCEEDED",
+      "dimensions": {},
+      "metered": true,
+      "estimated": false
+    }
+  ]
+}

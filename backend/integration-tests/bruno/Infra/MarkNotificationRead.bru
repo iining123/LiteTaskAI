@@ -1,0 +1,25 @@
+meta {
+  name: Mark Notification Read
+  type: http
+  seq: 16
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/notifications/{{notificationId}}/read
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{secondaryToken}}
+}
+
+docs {
+  Marks the secondary user's captured notification read. Must return 200 - a 404 here means
+  notificationId was never captured (the ISSUE_ASSIGNED notification never arrived).
+}
+
+tests {
+  test("notification is marked read with 200", function () {
+    expect(res.status).to.equal(200);
+  });
+}
